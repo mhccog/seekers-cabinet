@@ -485,3 +485,19 @@ img.vh,.choice.pic img{height:auto}
 .gcard{grid-template-columns:140px 1fr}
 .cabtile .tl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:520px){.strip{flex-wrap:wrap;overflow-x:visible}.stbtn{flex:1 1 22%;min-width:0;padding:6px 4px 5px}.stbtn span{white-space:normal;text-align:center;line-height:1.15}}
+
+/* captions sit below the pictures on plain card */
+.hero{background:var(--card)}
+.hero .hero-cap{position:static;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1px 6px;padding:6px 10px 7px;background:var(--card);border-top:1px solid var(--line);color:var(--ink)}
+.hero .hero-cap .eyebrow{color:var(--accent);letter-spacing:0;text-transform:none;margin:0;font-size:13px;font-weight:600}
+.hero .hero-cap h2{order:-1;color:var(--ink);font-size:19px;margin:0}
+
+.pic > figcaption{position:static;display:block;padding:5px 12px;background:var(--card);border-top:1px solid var(--line);color:var(--ink);line-height:1.35}
+
+.cabtile,.moretile,.gtile:not(.all){display:flex;flex-direction:column;background:var(--card);color:var(--ink)}
+.cabtile .vh{aspect-ratio:4/3}
+.moretile .vh,.gtile .vh{aspect-ratio:16/10}
+.cabtile .tl,.moretile .tl,.gtile .tl{position:static;display:flex;flex:1;padding:5px 7px 6px;background:var(--card);border-top:1px solid var(--line);color:var(--ink);gap:2px}
+.moretile .tl{padding:6px 9px 7px}
+.cabtile .tl small,.moretile .tl small{color:var(--muted)}
+@media (max-width:350px){.cabtile .tl{padding-left:4px;padding-right:4px}.cabtile .tl b{font-size:13px}}
