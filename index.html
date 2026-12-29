@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Seekers' Cabinet</title>
+<meta name="description" content="Private cabinet for quests, patrons, gatherings, unlikely pairings and commissions.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4a1f2b">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234a1f2b'/><rect x='14' y='12' width='36' height='40' rx='3' fill='none' stroke='%23d8b46a' stroke-width='3'/><path d='M22 12v40' stroke='%23d8b46a' stroke-width='3'/><circle cx='36' cy='32' r='5' fill='none' stroke='%23d8b46a' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 6v36" stroke="currentColor" stroke-width="2.2"/><circle cx="28" cy="24" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M28 28.5V33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <div>
+      <span class="eyebrow brand-eyebrow">Quests, patrons and gatherings</span>
+      <h1>The Seekers' Cabinet</h1>
+      <p class="sub">What people are hunting for, and the tables where they meet.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="savestate" class="savestate" aria-live="polite"></span>
+    <button id="btn-lock" class="quiet" hidden>Lock</button>
+  </div>
+</header>
+
+<main id="app" class="app" tabindex="-1"></main>
+
+<nav class="tabs" id="tabs" aria-label="Sections" hidden>
+  <button data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Today</span></button>
+  <button data-view="quests"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M10.5 7.8v5.4M7.8 10.5h5.4"/></svg><span>Quests</span></button>
+  <button data-view="gatherings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M6 17a6 6 0 0 1 12 0"/><path d="M12 8V6"/><circle cx="12" cy="5" r="1"/></svg><span>Gatherings</span></button>
+  <button data-view="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6.1 4.4 1.8 5 4.8"/></svg><span>People</span></button>
+  <button data-view="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 11h16M10 11v3h4v-3"/></svg><span>More</span><i id="inbox-n" class="badge" hidden></i></button>
+</nav>
+
+<div id="player" class="player" hidden role="region" aria-label="Listening">
+  <button id="pl-toggle" class="pl-btn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  <div class="pl-mid">
+    <span id="pl-title" class="pl-title"></span>
+    <button id="pl-voice" class="pl-voice" aria-haspopup="true" aria-expanded="false">Voice</button>
+  </div>
+  <button id="pl-rate" class="pl-rate" aria-label="Reading speed">1×</button>
+  <button id="pl-close" class="pl-btn" aria-label="Stop listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="voicemenu" class="voicemenu" hidden role="menu" aria-label="Choose a voice"></div>
+</div>
+
+<dialog id="dlg" class="dlg"><form method="dialog" id="dlgform"></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

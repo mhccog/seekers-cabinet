@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Seekers' Cabinet</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mhccog.github.io/seekers-cabinet/enquire/">
+<script>
+(function () {
+  var target = "https://mhccog.github.io/seekers-cabinet/enquire/";
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local) target = location.origin + new URL(target).pathname;
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) {
+        var scope = new URL(r.scope).pathname;
+        if (scope === "/legacy-buyers/" || scope.indexOf("/legacy-buyers/") === 0) r.unregister();
+      });
+    }).catch(function () {});
+  }
+  location.replace(target + location.search + location.hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://mhccog.github.io/seekers-cabinet/enquire/"></noscript>
+<style>body{margin:0;padding:32px 20px;background:#f3ecdd;color:#2b2419;font:17px/1.5 Georgia,serif}a{color:#6b2a3a}</style>
+</head>
+<body><p>This page has moved. <a href="https://mhccog.github.io/seekers-cabinet/enquire/">Continue to The Seekers' Cabinet</a>.</p></body>
+</html>

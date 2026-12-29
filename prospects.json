@@ -1,0 +1,508 @@
+{
+  "version": 1,
+  "checked": "29 Dec 2026",
+  "note": "Public research on organisations that buy established UK businesses. Public business contact routes only. Facts come from the linked sources; where something is not published it says so.",
+  "groups": [
+    {
+      "id": "heritage",
+      "name": "Heritage and craft buyers",
+      "note": "Groups that have bought a long-established craft, textile, furniture or jewellery business and kept it going."
+    },
+    {
+      "id": "holdco",
+      "name": "Long-term and stewardship owners",
+      "note": "Holding companies and family investors that say they buy to hold, often from retiring owners."
+    },
+    {
+      "id": "search",
+      "name": "Search funds and succession buyers",
+      "note": "Entrepreneurs backed by investors to buy one established business and run it themselves."
+    }
+  ],
+  "items": [
+    {
+      "id": "macnaughton",
+      "group": "heritage",
+      "name": "Macnaughton Group",
+      "kind": "Family-owned Scottish textile group",
+      "criteria": "No published acquisition criteria. Owns tartan and tweed weaving, home furnishing fabrics and kilt making businesses in Perth, Keith, Paisley and on the Isle of Bute.",
+      "record": "In July 2025 it bought Bute Fabrics (founded 1947) from the Bute family, a deal described as designed to secure the long-term future of textile manufacturing on Bute.",
+      "fit": "Textile mills",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "textile-mills"
+        }
+      ],
+      "locations": [
+        "Scotland"
+      ],
+      "website": "https://macnaughton.scot/",
+      "contact": "https://macnaughton.scot/contact/",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.heraldscotland.com/news/25299010.scottish-island-textiles-deal-secure-manufacturing-future/",
+        "https://macnaughton.scot/company-history/"
+      ]
+    },
+    {
+      "id": "stewart-christie",
+      "group": "heritage",
+      "name": "Stewart Christie & Co (Oddments Ltd)",
+      "kind": "Independent tweed, tartan and tailoring business, Edinburgh",
+      "criteria": "No published acquisition criteria. Runs a shop in Edinburgh and Glenlyon Tweed Mill in Aberfeldy.",
+      "record": "In December 2024 its parent Oddments took over Glenlyon Tweed Mill (established 1850). A year on, the mill still traded as a separate business under its own name and had taken on its first apprentice in decades.",
+      "fit": "Textile mills, tailoring",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "textile-mills"
+        },
+        {
+          "kind": "ind",
+          "id": "savile-row-tailoring-shirtmaking"
+        }
+      ],
+      "locations": [
+        "Scotland",
+        "Edinburgh"
+      ],
+      "website": "https://stewartchristie.com/",
+      "contact": "https://stewartchristie.com/pages/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.insider.co.uk/news/aberfeldy-tweed-mill-comes-under-34263466",
+        "https://www.heraldscotland.com/news/25664121.scots-mill-backed-alexander-mccall-smith-hails-progress/"
+      ]
+    },
+    {
+      "id": "glasswells",
+      "group": "heritage",
+      "name": "Glasswells",
+      "kind": "Family-run furniture retailer, established 1946, East Anglia",
+      "criteria": "No published acquisition criteria. Furniture shops in Bury St Edmunds, Ipswich, Haverhill and Saffron Walden.",
+      "record": "In October 2026 it bought the sofa and chair maker Alstons, which was to keep operating from its Colchester factory, with continuity promised for its skilled workforce.",
+      "fit": "Bespoke furniture",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "bespoke-furniture-rugs"
+        }
+      ],
+      "locations": [
+        "East of England"
+      ],
+      "website": "https://www.glasswells.co.uk/",
+      "contact": "https://www.glasswells.co.uk/contact-us",
+      "contactLabel": "Contact page (customer enquiries)",
+      "sources": [
+        "https://www.bigfurnituregroup.com/glasswells-acquires-alstons/",
+        "https://www.glasswells.co.uk/about-us"
+      ]
+    },
+    {
+      "id": "hampton-furniture",
+      "group": "heritage",
+      "name": "Hampton Furniture Group",
+      "kind": "Holding company behind the upholstery brand Zofa, formed 2025",
+      "criteria": "No published acquisition criteria. Handmade upholstered furniture, West Yorkshire and London.",
+      "record": "In July 2025 it bought a majority stake in Vale Bridgecraft, a heritage sofa manufacturer. The managing director, who had 40 years at Vale, stayed on.",
+      "fit": "Bespoke furniture",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "bespoke-furniture-rugs"
+        }
+      ],
+      "locations": [
+        "Yorkshire",
+        "London"
+      ],
+      "website": "https://valebridgecraft.co.uk/",
+      "contact": "https://valebridgecraft.co.uk/pages/contact",
+      "contactLabel": "Vale Bridgecraft contact page",
+      "sources": [
+        "https://www.bigfurnituregroup.com/hampton-furniture-group-acquires-vale-bridgecraft/",
+        "https://valebridgecraft.co.uk/blogs/news/hampton-furniture-group-acquires-vale-bridgecraft"
+      ]
+    },
+    {
+      "id": "weir-sons",
+      "group": "heritage",
+      "name": "Weir & Sons",
+      "kind": "Family-owned Dublin jeweller, founded 1869",
+      "criteria": "No published acquisition criteria. Jewellery and watch retail.",
+      "record": "In November 2025 it bought R.L. Austen, a Chichester jeweller with history back to 1794. The shop kept its name and all team members remained.",
+      "fit": "Fine jewellery and watches",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "fine-jewellery-silversmiths"
+        },
+        {
+          "kind": "ind",
+          "id": "clocks-watches"
+        }
+      ],
+      "locations": [
+        "South East"
+      ],
+      "website": "https://weirandsons.ie/",
+      "contact": "https://weirandsons.ie/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.naj.co.uk/jewellery-news/weir-and-sons-announces-acquisition-of-rl-austen",
+        "https://www.watchpro.com/weir-sons-buys-r-l-austen-in-chichester/"
+      ]
+    },
+    {
+      "id": "castore",
+      "group": "heritage",
+      "name": "Castore",
+      "kind": "Premium sportswear brand building a group of British premium and heritage brands",
+      "criteria": "No published acquisition criteria. Based in Manchester.",
+      "record": "Bought Belstaff in September 2025, then a 75% stake in the shoemaker Grenson (founded 1866) in June 2026, described as a commitment to long-term stewardship.",
+      "fit": "Shoemaking, heritage brands",
+      "trades": [
+        {
+          "kind": "ind",
+          "id": "bespoke-shoemaking"
+        },
+        {
+          "kind": "ind",
+          "id": "leather-goods-stationery"
+        }
+      ],
+      "locations": [
+        "Midlands"
+      ],
+      "website": "https://castore.com/",
+      "contact": "https://castore.com/blogs/press",
+      "contactLabel": "Press page",
+      "sources": [
+        "https://www.insidermedia.com/news/national/castore-completes-acquisition-of-british-premium-heritage-brand-belstaff",
+        "https://www.bbc.co.uk/news/articles/cddl2q31ql8o"
+      ]
+    },
+    {
+      "id": "jatania",
+      "group": "holdco",
+      "name": "Jatania Holdings",
+      "kind": "Family-owned holding company investing its own capital",
+      "criteria": "UK-headquartered, profitable businesses with £500k to £1m EBITDA, a capable second-tier management team, low debt and a stable customer base. Sectors include consumer, industrial, healthcare, property, financial and technology. No turnarounds.",
+      "record": "Says it invests its own capital with no intention of selling, and lists Sock Academy, a Hertfordshire sock designer and manufacturer, among its companies.",
+      "fit": "Profitable established firms with managers in place",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://jataniaholdings.com/",
+      "contact": "https://jataniaholdings.com/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://jataniaholdings.com/what-we-do",
+        "https://jataniaholdings.com/about",
+        "https://jataniaholdings.com/our-companies"
+      ]
+    },
+    {
+      "id": "espalier",
+      "group": "holdco",
+      "name": "Espalier Partners",
+      "kind": "Self-funded husband-and-wife team building a long-term group",
+      "criteria": "UK businesses with £350k to £750k EBITDA and 15%+ margins, 5+ years profitable, owners seeking a majority or full exit. Focused on accredited services such as air conditioning, fire safety, water hygiene and drainage, so craft trades are outside its stated focus.",
+      "record": "Says it is acquiring and growing dependable UK businesses for the long term, focused on preserving owner legacies. No completed acquisition is named on its site.",
+      "fit": "Small established service firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.espalierpartners.co.uk/",
+      "contact": "https://www.espalierpartners.co.uk/",
+      "contactLabel": "Website (Get in touch)",
+      "sources": [
+        "https://www.espalierpartners.co.uk/"
+      ]
+    },
+    {
+      "id": "st3",
+      "group": "holdco",
+      "name": "ST3 Group",
+      "kind": "Family business buying established UK SMEs to hold",
+      "criteria": "Founder-led UK businesses with 5+ years of trading, £300k to £2m EBITDA and 10%+ margins, in need of succession. Especially essential, niche service businesses.",
+      "record": "Says it aims to hold businesses forever and does not buy to flip. No completed acquisition is named on its home page.",
+      "fit": "Established founder-led firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://st3.group/",
+      "contact": "https://st3.group/#contactus",
+      "contactLabel": "Contact section",
+      "sources": [
+        "https://st3.group/"
+      ]
+    },
+    {
+      "id": "progressive-sme",
+      "group": "holdco",
+      "name": "Progressive SME Group",
+      "kind": "Permanent-capital buyer based in Surrey",
+      "criteria": "Prefers £2.5m to £10m revenue, looks from £1m up to £20m. EBITDA £300k to £2m, consistent profits for three years, at least 5 years trading. Sector agnostic, including manufacturing and retail. Prefers the South of England to the Midlands, looks UK wide.",
+      "record": "Says it provides permanent capital, preserving a business's existing culture and building on its legacy, and buys outright or a controlling stake.",
+      "fit": "Established firms with £300k+ EBITDA",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://progressivesmegroup.co.uk/",
+      "contact": "https://progressivesmegroup.co.uk/succession-retirement-sale/",
+      "contactLabel": "Succession page",
+      "sources": [
+        "https://progressivesmegroup.co.uk/succession-retirement-sale/"
+      ]
+    },
+    {
+      "id": "euston-ventures",
+      "group": "holdco",
+      "name": "Euston Ventures",
+      "kind": "Group that owns and operates specialist manufacturing and distribution businesses",
+      "criteria": "No published acquisition criteria. Specialist manufacturing, industrial components and product distribution.",
+      "record": "Its site lists companies it owns including Silex (established 1985), Pimseal, Hammond Chemicals, Safespaces and European Plastics. A public directory lists acquisitions from 2022 to 2025.",
+      "fit": "Specialist manufacturers",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.eustonventures.com/",
+      "contact": "https://www.eustonventures.com/",
+      "contactLabel": "Website (publishes a contact address)",
+      "sources": [
+        "https://www.eustonventures.com/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "birch-faraday",
+      "group": "holdco",
+      "name": "Birch Faraday Capital",
+      "kind": "Long-term owner of established UK businesses",
+      "criteria": "Established, profitable UK businesses with strong customer relationships. Sector agnostic. Intends to take a controlling stake.",
+      "record": "A public directory lists five acquisitions from 2023 to 2026, including D&G Builders and Joiners (2025), where the previous owners continued to lead day to day.",
+      "fit": "Established owner-led firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.birchfaraday.com/",
+      "contact": "https://www.birchfaraday.com/contact/",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.birchfaraday.com/about/",
+        "https://www.birchfaraday.com/investment/",
+        "https://sedulo.co.uk/insights/sedulo-corporate-finance-advise-on-the-acquisition-of-dg-builders-and-joiners-limited-by-birch-faraday-capital",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "continuance",
+      "group": "holdco",
+      "name": "Continuance Capital",
+      "kind": "UK investment firm that invests in and operates businesses",
+      "criteria": "UK businesses with £1m to £5m EBITDA (about £4m to £40m revenue), mainly B2B with recurring revenue. Sectors include packaging, industrial services, care, consumables manufacturing and compliance.",
+      "record": "Its portfolio lists PeterLynn, a label manufacturer in the East Midlands with about 30 staff, and Quantum Print & Packaging.",
+      "fit": "Larger established manufacturers",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.continuancecapital.co.uk/",
+      "contact": "https://www.continuancecapital.co.uk/",
+      "contactLabel": "Website (Get in touch)",
+      "sources": [
+        "https://www.continuancecapital.co.uk/"
+      ]
+    },
+    {
+      "id": "harvest",
+      "group": "holdco",
+      "name": "Harvest Capital",
+      "kind": "Operationally focused investment firm backed by family offices",
+      "criteria": "Majority stakes in established businesses with recurring revenues and stable margins. Particularly founder and family run businesses in business services, healthcare, professional services, education and industrial services.",
+      "record": "Says it works to keep the cultural foundations of a business intact and stay true to the legacy of the founding team. A public directory lists its acquisition of MBPA (2023).",
+      "fit": "Founder and family run firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.harvestcap.co.uk/",
+      "contact": "https://www.harvestcap.co.uk/",
+      "contactLabel": "Website",
+      "sources": [
+        "https://www.harvestcap.co.uk/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "redpath",
+      "group": "search",
+      "name": "Redpath Capital",
+      "kind": "Entrepreneurial firm focused on small business succession",
+      "criteria": "UK companies with turnover of £1m to £15m and EBITDA of £500k to £3m at 20%+ margins, 10+ years trading, reliable second-tier management, diverse customers, recurring revenue.",
+      "record": "Says it plans to work with existing employees to carry on a business's legacy. A public directory lists it as having acquired a business.",
+      "fit": "Established firms with managers in place",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://redpathcapital.com/",
+      "contact": "https://redpathcapital.com/",
+      "contactLabel": "Website (get in touch)",
+      "sources": [
+        "https://redpathcapital.com/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "tinto-hill",
+      "group": "search",
+      "name": "Tinto Hill",
+      "kind": "Scottish search fund backed by 15 entrepreneurial investors",
+      "criteria": "A single profitable business with EBITDA of £1m to £5m, healthy margins, recurring revenue and growth potential. Industry agnostic.",
+      "record": "Says it invests for the long run and that its founder would run the acquired business full time as MD or CEO. A public directory lists it without a completed acquisition.",
+      "fit": "Larger firms whose owner wants to exit fully",
+      "trades": [],
+      "locations": [
+        "Scotland",
+        "Anywhere in the UK"
+      ],
+      "website": "https://tintohill.co.uk/",
+      "contact": "https://tintohill.co.uk/",
+      "contactLabel": "Website",
+      "sources": [
+        "https://tintohill.co.uk/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "kantik",
+      "group": "search",
+      "name": "Kantik Capital",
+      "kind": "Search backed by private capital",
+      "criteria": "An established UK business whose owners want to transition while protecting their legacy. No size criteria published on its site.",
+      "record": "A public directory lists acquisitions of Serv-Ice Refrigeration (2024) and Greenhouses Direct (2025).",
+      "fit": "Established UK firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.kantik.co.uk/",
+      "contact": "https://www.kantik.co.uk/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.kantik.co.uk/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "mentmore",
+      "group": "search",
+      "name": "Mentmore Capital",
+      "kind": "Search fund acquiring and operating UK SMEs",
+      "criteria": "UK-headquartered businesses needing management succession, majority buyout, up to £5m EBITDA, stable track record. Now focused on commercial vehicle leasing, maintenance workshops and specialist logistics.",
+      "record": "In April 2025 it completed its first acquisition, Rowleys of Northwich, a family-run fleet business founded over 44 years ago. All staff were to remain.",
+      "fit": "Succession deals, currently vehicle leasing sectors",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://mentmorecap.co.uk/",
+      "contact": "https://mentmorecap.co.uk/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://mentmorecap.co.uk/about-us",
+        "https://mentmorecap.co.uk/news"
+      ]
+    },
+    {
+      "id": "novi",
+      "group": "search",
+      "name": "Novi Partners",
+      "kind": "Permanent-equity succession buyer backed by family offices",
+      "criteria": "Profitable UK businesses with EBITDA of £1.5m or more, enterprise value £10m+, recurring revenue over 30%, strong cash flow and low customer concentration.",
+      "record": "In November 2026 it acquired Atlantas Marine, a subsea inspection specialist founded in 2000. The full team continued under the same name, and Novi's founders joined as joint managing directors.",
+      "fit": "Larger established firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://www.novigp.com/",
+      "contact": "https://www.novigp.com/contact",
+      "contactLabel": "Contact page",
+      "sources": [
+        "https://www.novigp.com/",
+        "https://www.buzzacott.co.uk/insights/buzzacott-advises-novi-partners-on-its-acquisition-of-atlantas-marine"
+      ]
+    },
+    {
+      "id": "successr",
+      "group": "search",
+      "name": "Successr Capital",
+      "kind": "Buyer and operator of owner-led British businesses",
+      "criteria": "Owner-led British businesses. No size criteria published on its home page.",
+      "record": "Says it focuses on long-term stewardship and preserving the people, culture and reputation of the businesses it buys. A public directory lists it without a stated stage.",
+      "fit": "Owner-led British firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://successrcapital.com/",
+      "contact": "https://successrcapital.com/",
+      "contactLabel": "Website (Get in touch)",
+      "sources": [
+        "https://successrcapital.com/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "thames-equity",
+      "group": "search",
+      "name": "Thames Equity Partners",
+      "kind": "UK search fund founded by a medical doctor and an operator",
+      "criteria": "Established UK business in healthcare, manufacturing or B2B services. Enterprise value £5m to £40m, EBITDA £1m to £5m, margin over 15%, recurring revenue, strong management team.",
+      "record": "Says it was founded to support the succession of a healthcare business and that its founders would personally step in to manage and grow the business. A public directory lists it as searching.",
+      "fit": "Established manufacturers and healthcare firms",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://thamesequitypartners.co.uk/",
+      "contact": "https://thamesequitypartners.co.uk/",
+      "contactLabel": "Website",
+      "sources": [
+        "https://thamesequitypartners.co.uk/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    },
+    {
+      "id": "novastone",
+      "group": "search",
+      "name": "Novastone Capital Advisors",
+      "kind": "Operator-led buy-out programme with Swiss roots",
+      "criteria": "Connects experienced operators with owners ready to pass on an established business. No UK size criteria published on its home page.",
+      "record": "Its site says 32 acquisitions and 70+ search entrepreneurs across 11 countries. A public directory lists UK acquisitions including Garner Osborne Circuits (2024) and Paul Mathew Transport (2025).",
+      "fit": "Established firms needing a successor CEO",
+      "trades": [],
+      "locations": [
+        "Anywhere in the UK"
+      ],
+      "website": "https://novastone-ca.com/",
+      "contact": "https://novastone-ca.com/",
+      "contactLabel": "Website",
+      "sources": [
+        "https://novastone-ca.com/",
+        "https://www.exitradar.co.uk/search-funds"
+      ]
+    }
+  ]
+}

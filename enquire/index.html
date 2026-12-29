@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make an enquiry · The Seekers' Cabinet</title>
+<meta name="description" content="Tell us what you are looking for, or what you could offer: rare objects, makers, hidden places, experiences and gatherings.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4a1f2b">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234a1f2b'/><rect x='14' y='12' width='36' height='40' rx='3' fill='none' stroke='%23d8b46a' stroke-width='3'/><path d='M22 12v40' stroke='%23d8b46a' stroke-width='3'/><circle cx='36' cy='32' r='5' fill='none' stroke='%23d8b46a' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="signup">
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 6v36" stroke="currentColor" stroke-width="2.2"/><circle cx="28" cy="24" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M28 28.5V33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <div>
+      <span class="eyebrow brand-eyebrow">The Seekers' Cabinet</span>
+      <h1>Make an enquiry</h1>
+      <p class="sub">For people hunting for something rare, or with something rare to share</p>
+    </div>
+  </div>
+</header>
+
+<main class="signup-wrap">
+  <section class="signup-hero" data-lkey="su:intro">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow" style="margin:0">Enquiry</span><button type="button" class="listen" data-listen="su:intro" data-ltitle="Enquiry" aria-label="Listen: introduction" title="Listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>
+    <h2>What are you looking for?</h2>
+    <p class="lede">Some things are hard to find: a rare object, a maker who still works by hand, a room that is usually closed, or a table of people worth meeting. Tell us a little, and we will see whether we can help.</p>
+    <ul class="promise">
+      <li>Say what you are looking for, or what you could offer.</li>
+      <li>Your note goes only to the person who runs this cabinet.</li>
+      <li>If there is a way to help, they will get in touch.</li>
+    </ul>
+  </section>
+
+  <form id="suform" class="form-card" novalidate>
+    <h3>Which sounds most like you?</h3>
+    <div class="choices" role="radiogroup" aria-label="Which sounds most like you?">
+      <label class="choice"><input type="radio" name="kind" value="quest" checked> I'm looking for something, or an experience</label>
+      <label class="choice"><input type="radio" name="kind" value="maker"> I'm a maker or a workshop</label>
+      <label class="choice"><input type="radio" name="kind" value="host"> I have a place that could host visits</label>
+      <label class="choice"><input type="radio" name="kind" value="patron"> I commission or support makers</label>
+      <label class="choice"><input type="radio" name="kind" value="gathering"> I'd like to join a gathering</label>
+      <label class="choice"><input type="radio" name="kind" value="other"> Something else</label>
+    </div>
+
+    <h3 style="margin-top:22px">About you</h3>
+    <label class="field"><span>Your name <span class="req" aria-hidden="true">*</span></span><input type="text" name="name" autocomplete="name" maxlength="120" required></label>
+    <label class="field"><span>Email <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+    <label class="field"><span>Phone (optional)</span><input type="tel" name="phone" autocomplete="tel" maxlength="60"></label>
+    <label class="field"><span>A little about you</span><textarea name="background" maxlength="2000" rows="3" placeholder="Who you are, or the organisation you work with"></textarea></label>
+
+    <h3 style="margin-top:22px">Your enquiry</h3>
+    <label class="field"><span>What are you looking for, or what could you offer?</span><textarea name="trades" maxlength="400" rows="3" placeholder="e.g. a 1920s travelling desk, a day with a bookbinder, a private visit to a library"></textarea></label>
+    <label class="field"><span>Where</span><input type="text" name="locations" maxlength="300" placeholder="e.g. London, Kyoto, anywhere"></label>
+    <label class="field"><span>Budget, if you have one in mind (optional)</span><input type="text" name="budget" maxlength="120" placeholder="A rough range is enough"></label>
+    <label class="field"><span>Anything else</span><textarea name="plans" maxlength="2000" rows="3" placeholder="Timing, preferences, or how you heard about us"></textarea></label>
+
+    <div class="notice">Please do not send bank details, identity documents or anything confidential.</div>
+
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website_confirm" tabindex="-1" autocomplete="off"></label></div>
+
+    <label class="consent"><input type="checkbox" name="consent" required><span>I agree that my details may be kept to respond to this enquiry and to contact me about it. They are not published or sold. I can ask for them to be deleted at any time, through the person who shared this page. <span class="req" aria-hidden="true">*</span></span></label>
+
+    <p class="err" id="suerr" role="alert"></p>
+    <button class="btn primary" type="submit" id="susend" style="width:100%;margin-top:8px">Send my enquiry</button>
+  </form>
+
+  <section id="sudone" class="form-card done" hidden>
+    <div class="tick-big" aria-hidden="true">✓</div>
+    <h3>Thank you</h3>
+    <p class="muted">Your enquiry has been sent. If there is a way to help, you will be contacted.</p>
+  </section>
+
+  <footer class="foot"><span>The Seekers' Cabinet</span><a href="https://mhccog.github.io/wealth-trade-map/">The Curiosity Atlas ›</a></footer>
+</main>
+<div id="player" class="player" hidden role="region" aria-label="Listening">
+  <button id="pl-toggle" class="pl-btn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  <div class="pl-mid"><span id="pl-title" class="pl-title"></span><button id="pl-voice" class="pl-voice" aria-haspopup="true" aria-expanded="false">Voice</button></div>
+  <button id="pl-rate" class="pl-rate" aria-label="Reading speed">1×</button>
+  <button id="pl-close" class="pl-btn" aria-label="Stop listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="voicemenu" class="voicemenu" hidden role="menu" aria-label="Choose a voice"></div>
+</div>
+
+<script src="signup.js"></script>
+</body>
+</html>
