@@ -174,8 +174,8 @@ const listenBtn = (key, title) => Listen.supported ? '<button type="button" clas
 
 /* ===================== visuals (29 Dec 2026) =====================
    Pictures and diagrams are derived from existing fields only; nothing new is stored.
-   Illustrated scenes are created for this cabinet. Real photographs are openly licensed and credited (see picture credits). */
-const vh = (name, alt, cls = '') => '<img class="vh ' + cls + '" src="img/' + name + '.webp?v=2" alt="' + esc(alt) + '" decoding="async">';
+   Engravings are plates from Diderot and d'Alembert's Encyclopédie. Real photographs are openly licensed and credited (see picture credits). */
+const vh = (name, alt, cls = '') => '<img class="vh ' + cls + '" src="img/' + name + '.webp?v=4" alt="' + esc(alt) + '" decoding="async">';
 const fold = (label, inner, open = false) => inner ? '<details class="fold"' + (open ? ' open' : '') + '><summary>' + label + '</summary>' + inner + '</details>' : '';
 const picture = (name, alt, caption = '', cls = '', tag = '') => '<figure class="pic ' + cls + '">' + vh(name, alt) + (tag ? '<span class="pic-tag">' + esc(tag) + '</span>' : '') + (caption ? '<figcaption>' + caption + '</figcaption>' : '') + '</figure>';
 
@@ -185,11 +185,11 @@ const LINE_KIND = { 'rare-object-hunter': 'object', 'house-dresser': 'object', '
   'hidden-places-guide': 'place', 'location-finder': 'place', 'garden-opener': 'place', 'after-hours-keeper': 'place', 'residency-host': 'place',
   'immersion-arranger': 'experience', 'dinner-host': 'gathering' };
 const QKIND = {
-  object: ['quest-object', 'An object to find', 'Illustration: an open travelling writing box, a magnifying glass and a map'],
-  maker: ['quest-maker', 'A maker to meet', 'Illustration: a craft workshop bench with hand tools'],
-  place: ['quest-place', 'A place to get into', 'Illustration: a hidden door in an ivy-covered wall, slightly ajar'],
-  experience: ['quest-experience', 'An experience', 'Illustration: a bookbinder\'s bench laid out for a guest'],
-  gathering: ['gathering-table', 'A gathering', 'Illustration: a dining table laid with plates, glasses and candles, with chairs around it'],
+  object: ['quest-object', 'An object to find', 'Engraving: coffers, trunks and travelling cases, from the Encyclopédie plate on trunk-makers'],
+  maker: ['quest-maker', 'A maker to meet', 'Engraving: a furniture-maker\'s workshop, from the Encyclopédie plate on joiners'],
+  place: ['quest-place', 'A place to get into', 'Engraving: a panelled salon with doorways between columns, from the Encyclopédie'],
+  experience: ['quest-experience', 'An experience', 'Engraving: a bookbinder\'s workshop, from the Encyclopédie plate on bookbinding'],
+  gathering: ['gathering-table', 'A gathering', 'Engraving: people gathered around a table in an upholsterer\'s showroom, from the Encyclopédie'],
 };
 function questKind(q) {
   if (q.line && LINE_KIND[q.line]) return LINE_KIND[q.line];
@@ -301,14 +301,14 @@ function ring(done, total, label) {
 }
 
 /* commissioners: a picture for each group */
-const COMM_GROUP_PIC = { concierge: ['enquiry-letter', 'Illustration: letters tied with ribbon'], interiors: ['quest-object', 'Illustration: an antique travelling writing box'], locations: ['quest-place', 'Illustration: a hidden door in an ivy-covered wall'], patrons: ['quest-maker', 'Illustration: a craft workshop bench'], dealers: ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London'] };
-const groupPic = id => COMM_GROUP_PIC[id] || ['today-cabinet', 'Illustration: a collector\'s cabinet'];
+const COMM_GROUP_PIC = { concierge: ['enquiry-letter', 'Engraving: a woman writing a letter at a desk, from the Encyclopédie'], interiors: ['quest-object', 'Engraving: coffers, trunks and travelling cases, from the Encyclopédie'], locations: ['quest-place', 'Engraving: a panelled salon with doorways between columns, from the Encyclopédie'], patrons: ['quest-maker', 'Engraving: a furniture-maker\'s workshop, from the Encyclopédie'], dealers: ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London'] };
+const groupPic = id => COMM_GROUP_PIC[id] || ['today-cabinet', 'Engraving: a cabinet-maker\'s workshop, from the Encyclopédie'];
 
 /* enquiries: a picture for each kind */
 const ENQ_PIC = { quest: 'quest-object', maker: 'quest-maker', host: 'quest-place', patron: 'commission', gathering: 'gathering-table', other: 'enquiry-letter' };
 
 /* playbook groups */
-const PB_GROUP_PIC = { 'Finding hidden things': ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London', 'Real photo'], 'Getting into closed rooms': ['quest-place', 'Illustration: a hidden door in an ivy-covered wall', 'Illustration'], 'Bringing interesting people together': ['real-coughton-dining', 'The dining room at Coughton Court, Warwickshire, laid for a meal', 'Real photo'] };
+const PB_GROUP_PIC = { 'Finding hidden things': ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London', 'Real photo'], 'Getting into closed rooms': ['quest-place', 'Engraving: a panelled salon with doorways between columns, from the Encyclopédie', 'Engraving'], 'Bringing interesting people together': ['real-coughton-dining', 'The dining room at Coughton Court, Warwickshire, laid for a meal', 'Real photo'] };
 const PB_REAL = { 'real-book-bindery': ['A book bindery at the National Archives of Norway in the 1970s', 'A book bindery, National Archives of Norway · real photo'], 'real-lanhydrock-table': ['A table laid for dinner at Lanhydrock, Cornwall', 'A table laid at Lanhydrock · real photo'] };
 const PB_LINE_PIC = { 'rare-object-hunter': 'quest-object', 'keeper-of-makers': 'real-book-bindery', 'house-dresser': 'quest-object', 'luxury-scout': 'quest-maker', 'hidden-places-guide': 'quest-place', 'immersion-arranger': 'quest-experience', 'location-finder': 'quest-place', 'restorer-matchmaker': 'commission', 'instrument-scout': 'quest-object', 'manuscript-hunter': 'finds', 'fair-circuit-scout': 'finds', 'garden-opener': 'quest-place', 'after-hours-keeper': 'quest-place', 'dinner-host': 'real-lanhydrock-table', 'cultural-go-between': 'pairing', 'patron-matchmaker': 'people-cards', 'unlikely-collaborations': 'pairing', 'residency-host': 'quest-place', 'provenance-storyteller': 'finds' };
 
@@ -320,7 +320,7 @@ const CREDITS = [
   ['Antique Cameras On Portobello Market', 'Frederic De Villamil', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:Antique_Cameras_On_Portobello_Market_(37685550).jpeg'],
   ['Beautifully laid and decorated dining table at Lanhydrock', 'Derek Voller', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0', 'https://commons.wikimedia.org/wiki/File:Beautifully_laid_and_decorated_dining_table_at_Lanhydrock_-_geograph.org.uk_-_4967035.jpg'],
 ];
-const creditsBlock = () => '<details class="credits"><summary>Picture credits</summary><p>The illustrated scenes were created for this cabinet. Real photographs, from Wikimedia Commons:</p><ul>' +
+const creditsBlock = () => '<details class="credits"><summary>Picture credits</summary><p>The engravings are plates from Diderot and d\'Alembert\'s <i>Encyclopédie</i> (Paris, 1751–1772), public domain, via the <a href="https://encyclopedie.uchicago.edu/" target="_blank" rel="noopener">ARTFL Encyclopédie Project</a>, University of Chicago. Cropped, toned and resized. The pairing picture places two plates side by side: the saddler-coachbuilder\'s workshop and the instrument-maker\'s workshop.</p><p>Real photographs, from Wikimedia Commons:</p><ul>' +
   CREDITS.map(c => '<li><a href="' + c[4] + '" target="_blank" rel="noopener">' + esc(c[0]) + '</a>, ' + esc(c[1]) + ', <a href="' + c[3] + '" target="_blank" rel="noopener">' + esc(c[2]) + '</a>. Cropped and resized.</li>').join('') + '</ul></details>';
 
 /* ---------------- navigation ---------------- */
@@ -371,7 +371,7 @@ function viewToday() {
   const finds = d.discoveries.slice().sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '')).slice(0, 3);
   const waiting = (ST.inbox || []).length;
   const dateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  let h = '<figure class="hero" data-lkey="sc:today">' + vh('today-cabinet', 'Illustration: an open collector\'s cabinet with small drawers, a map, a magnifying glass and a key, with a leather satchel beside it') +
+  let h = '<figure class="hero" data-lkey="sc:today">' + vh('today-cabinet', 'Engraving: a cabinet-maker\'s workshop, with craftsmen sawing and planing, from the Encyclopédie') +
     '<figcaption class="hero-cap"><span class="eyebrow">' + esc(dateLine) + '</span><h2>What needs you now</h2></figcaption></figure>';
   h += '<div class="vhead-h today-listen" style="justify-content:flex-end;margin:-8px 0 6px">' + listenBtn('sc:today', 'Today') + '</div>';
   h += '<section class="next visual">' + vh(nextPicture(n), '', 'nx-pic') + '<div><span class="eyebrow">Next</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p></div><button class="btn primary" data-act="' + n.act + '"' + (n.view ? ' data-view="' + n.view + '"' : '') + (n.id ? ' data-id="' + esc(n.id) + '"' : '') + '>' + esc(n.btn) + '</button></section>';
@@ -395,7 +395,7 @@ function viewToday() {
   h += enquiryLinkCard();
   return h;
 }
-const enquiryLinkCard = () => '<section class="linkcard visual" data-lkey="sc:enqcard">' + vh('enquiry-letter', 'Illustration: handwritten letters tied with burgundy ribbon') + '<div class="lc-main"><div class="block-h"><h3>Your enquiry page</h3>' + listenBtn('sc:enqcard', 'enquiry page') + '</div><p class="muted small">Send this link to someone who is hunting for something, wants an experience, makes things, or would like to join a gathering. Their note waits in Enquiries until you accept it.</p><div class="copylink"><code>' + esc(ENQUIRY_URL.replace(/^https?:\/\//, '')) + '</code><button class="btn small" data-act="copylink">Copy link</button></div></div></section>';
+const enquiryLinkCard = () => '<section class="linkcard visual" data-lkey="sc:enqcard">' + vh('enquiry-letter', 'Engraving: a woman writing a letter at a desk, from the Encyclopédie plate on handwriting') + '<div class="lc-main"><div class="block-h"><h3>Your enquiry page</h3>' + listenBtn('sc:enqcard', 'enquiry page') + '</div><p class="muted small">Send this link to someone who is hunting for something, wants an experience, makes things, or would like to join a gathering. Their note waits in Enquiries until you accept it.</p><div class="copylink"><code>' + esc(ENQUIRY_URL.replace(/^https?:\/\//, '')) + '</code><button class="btn small" data-act="copylink">Copy link</button></div></div></section>';
 
 /* ---------------- quests ---------------- */
 function viewQuests() {
@@ -419,7 +419,7 @@ function viewQuest() {
   const stages = qStages(), finds = ST.data.discoveries.filter(f => f.questId === q.id), comms = ST.data.commissions.filter(c => c.questId === q.id);
   const [img, kind, alt] = questPic(q);
   let h = backBtn('quests', 'Quests');
-  h += picture(img, alt, 'Illustration · ' + kind, '', kind);
+  h += picture(img, alt, 'Engraving · ' + kind, '', kind);
   h += '<article class="detail" data-lkey="quest:' + esc(q.id) + '"><div class="vhead-h"><div><span class="eyebrow">Quest</span><h2>' + esc(q.title) + '</h2></div>' + listenBtn('quest:' + q.id, q.title) + '</div>';
   h += '<p class="meta">' + [seekerName(q) ? 'For ' + esc(seekerName(q)) : '', esc(lineName(q.line)), q.where ? esc(q.where) : ''].filter(Boolean).join(' · ') + '</p>';
   h += '<div class="trackwrap">' + track(stages, q.stage, true) + trackLabel(stages, q.stage) + '</div>';
@@ -585,7 +585,7 @@ function pairCard(p) {
 function viewPairings() {
   const list = ST.data.pairings;
   let h = backBtn('more', 'More') + head('Pairings', 'Unlikely collaborations', 'Two makers, places or trades that would never normally meet, and the idea that could bring them together.', 'sc:pair', '<div class="row"><button class="btn primary" data-act="addpair">+ Add a pairing</button></div>');
-  h += picture('pairing', 'Illustration: a leather saddle, a gramophone and a saddler\'s tools', 'Illustration · two crafts, one table');
+  h += picture('pairing', 'Engraving: a saddler\'s workshop beside an instrument-maker\'s workshop, from the Encyclopédie', 'Engraving · two crafts, one table');
   h += list.length ? '<div class="pairgrid">' + list.map(pairCard).join('') + '</div>'
     : emptyBox('No pairings yet', 'Think of a saddler and a speaker maker, or a bookbinder and a perfumer. Write down what they might make together.', '<button class="btn primary" data-act="addpair">+ Add a pairing</button>', 'pairing');
   return h;
@@ -616,7 +616,7 @@ function pairForm(p) {
 /* ---------------- commissions ---------------- */
 function commCard(c) {
   const s = c.seekerId && seekerBy(c.seekerId), stages = cStages();
-  return '<button class="ccard" data-act="commission" data-id="' + esc(c.id) + '">' + vh('commission', 'Illustration: a commissioned box half finished on a maker\'s bench') +
+  return '<button class="ccard" data-act="commission" data-id="' + esc(c.id) + '">' + vh('commission', 'Engraving: a case-maker\'s workshop, from the Encyclopédie plate on gainiers') +
     '<span class="ccard-main"><span class="item-t">' + esc(c.title) + '</span><span class="item-s">' + esc([c.maker ? 'Made by ' + c.maker : '', s ? 'For ' + s.name : '', c.fee ? 'Fee: ' + c.fee : ''].filter(Boolean).join(' · ')) + '</span>' +
     track(stages, c.stage) + '<span class="tracklab">' + esc(stageName(stages, c.stage)) + (c.due ? ' · due ' + esc(fmtDay(c.due)) : '') + '</span>' + (c.due && c.due <= todayStr() && c.stage !== lastStage(stages) ? duePill(c.due) : '') + '</span></button>';
 }
@@ -632,7 +632,7 @@ function viewCommission() {
   const c = ST.data.commissions.find(x => x.id === ST.open); if (!c) return backBtn('commissions', 'Commissions') + emptyBox('Not found', 'This commission may have been removed.');
   const s = c.seekerId && seekerBy(c.seekerId), q = c.questId && questBy(c.questId), stages = cStages();
   let h = backBtn('commissions', 'Commissions');
-  h += picture('commission', 'Illustration: a commissioned box half finished on a maker\'s bench', 'Illustration');
+  h += picture('commission', 'Engraving: a case-maker\'s workshop, from the Encyclopédie plate on gainiers', 'Engraving');
   h += '<article class="detail" data-lkey="comm:' + esc(c.id) + '"><div class="vhead-h"><div><span class="eyebrow">Commission</span><h2>' + esc(c.title) + '</h2></div>' + listenBtn('comm:' + c.id, c.title) + '</div>';
   h += '<div class="trackwrap">' + track(stages, c.stage, true) + trackLabel(stages, c.stage) + '</div>';
   h += '<div class="stages" role="group" aria-label="Stage">' + stages.map(x => '<button class="stage" data-act="cstage" data-id="' + esc(c.id) + '" data-stage="' + esc(x.id) + '" aria-pressed="' + ((c.stage || stages[0].id) === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>';
@@ -691,7 +691,7 @@ function viewCommissioner() {
   const g = (ST.comm.groups.find(g => g.id === x.group) || {});
   const [img, alt] = groupPic(x.group);
   let h = backBtn('commissioners', 'Commissioners');
-  h += picture(img, alt, (img.startsWith('real-') ? 'Real photo · ' : 'Illustration · ') + esc(g.name || ''));
+  h += picture(img, alt, (img.startsWith('real-') ? 'Real photo · ' : 'Engraving · ') + esc(g.name || ''));
   h += '<article class="detail" data-lkey="commr:' + esc(x.id) + '"><div class="vhead-h"><div><span class="eyebrow">' + esc(g.name || '') + '</span><h2>' + esc(x.name) + '</h2></div>' + listenBtn('commr:' + x.id, x.name) + '</div>';
   h += '<p class="meta">' + esc(x.kind) + '</p><h3>What they do</h3><p>' + esc(x.does) + '</p><h3>Why they might matter to you</h3><p>' + esc(x.why) + '</p>';
   h += '<div class="row"><a class="btn" href="' + esc(x.website) + '" target="_blank" rel="noopener">Website</a>' + (x.contact && x.contact !== x.website ? '<a class="btn" href="' + esc(x.contact) + '" target="_blank" rel="noopener">' + esc(x.contactLabel || 'Contact') + '</a>' : '') + '</div>';
@@ -760,14 +760,14 @@ function viewPlaybook() {
   if (ST.view === 'pb' && ST.open) return viewPbLine();
   const t = tried(), lines = PLAYBOOK.lines;
   let h = backBtn('more', 'More') + head('Playbook', 'Ways to make a living by connecting', lines.length + ' lines of work built on discovery. The ones about bringing people together live here; the atlas holds the ones about finding and visiting.', 'sc:pb');
-  h += picture('playbook', 'Illustration: an open notebook with a sketched map, a key, a door and a dinner table', 'Illustration');
+  h += picture('playbook', 'Engraving: an engraver\'s workshop, from the Encyclopédie plate on engraving', 'Engraving');
   const nt = lines.filter(l => t[l.id]).length;
   h += '<div class="triedring">' + ring(nt, lines.length, '<b>' + nt + '</b> of ' + lines.length + ' tried').replace('class="ring"', 'class="ring" style="margin:0"') + '</div>';
   const order = lines.filter(l => l.site === 'seekers').concat(lines.filter(l => l.site !== 'seekers'));
   const groups = [...new Set(order.map(l => l.group))];
   for (const g of groups) {
     const gl = order.filter(l => l.group === g); if (!gl.length) continue;
-    const [img, alt, kind] = PB_GROUP_PIC[g] || ['playbook', 'Illustration: an open notebook', 'Illustration'];
+    const [img, alt, kind] = PB_GROUP_PIC[g] || ['playbook', 'Engraving: an engraver\'s workshop, from the Encyclopédie', 'Engraving'];
     h += '<section class="block"><div class="pbgroup">' + vh(img, alt) + '<div><h3 class="group-h" style="margin:0">' + esc(g) + '</h3><p class="fine">' + kind + ' · ' + gl.filter(l => t[l.id]).length + ' of ' + gl.length + ' tried</p></div></div><div class="list">' +
       gl.map(l => '<button class="pbline" data-act="pb" data-id="' + esc(l.id) + '">' + vh(PB_LINE_PIC[l.id] || 'playbook', '', 'gicon') + '<span class="item-main"><span class="item-t">' + esc(l.name) + '</span><span class="item-s">' + esc(l.short) + '</span></span>' + (t[l.id] ? pill('Tried', 'ok') : '') + (l.site !== 'seekers' ? '<span class="fine">Atlas</span>' : '') + '<span class="chev" aria-hidden="true">›</span></button>').join('') + '</div></section>';
   }
@@ -776,7 +776,7 @@ function viewPlaybook() {
 function viewPbLine() {
   const l = PLAYBOOK.lines.find(x => x.id === ST.open); if (!l) return backBtn('playbook', 'Playbook');
   const t = tried();
-  let h = backBtn('playbook', 'Playbook') + picture(PB_LINE_PIC[l.id] || 'playbook', PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][0] : 'Illustration for ' + l.name, PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][1] : 'Illustration') +
+  let h = backBtn('playbook', 'Playbook') + picture(PB_LINE_PIC[l.id] || 'playbook', PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][0] : 'Engraving for ' + l.name, PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][1] : 'Engraving') +
     '<article class="detail pb"><span class="eyebrow">' + esc(l.group) + '</span><div class="vhead-h"><h2>' + esc(l.name) + '</h2>' + listenBtn('pb:' + l.id, l.name) + '</div><div data-lkey="pb:' + l.id + '"><p class="lede">' + esc(l.short) + '</p>';
   for (const [k, label] of [['say', 'What to say'], ['start', 'How to start this week'], ['day', 'What a day looks like'], ['paid', 'How you get paid'], ['licence', 'Rules to check']]) {
     if (!l[k]) continue;
@@ -823,7 +823,7 @@ function stagesForm(which) {
 
 /* ---------------- render ---------------- */
 function lockScreen() {
-  return '<section class="lock" data-lkey="sc:lock">' + picture('lock-cabinet', 'Illustration: a closed collector\'s cabinet with brass fittings and a small key', '', 'lockpic') + '<span class="empty-mark" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="19" rx="3"/><path d="M17 21v-6a7 7 0 0 1 14 0v6"/><circle cx="24" cy="30" r="2.5"/></svg></span><div class="vhead-h" style="justify-content:center"><h2>The cabinet is private</h2>' + listenBtn('sc:lock', 'private cabinet') + '</div><p class="lede">Quests, people, gatherings and commissions are kept behind your passphrase, the same one as The Curiosity Atlas.</p><form id="unlock" class="unlock"><label class="field"><span>Passphrase</span><input type="password" id="pass" autocomplete="current-password" required></label><p class="err" id="unlockerr" role="alert"></p><button class="btn primary" type="submit">Unlock</button></form></section>';
+  return '<section class="lock" data-lkey="sc:lock">' + picture('lock-cabinet', 'Engraving: a closed cabinet with two arched doors, from the Encyclopédie plate on cabinet-making', '', 'lockpic') + '<span class="empty-mark" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="19" rx="3"/><path d="M17 21v-6a7 7 0 0 1 14 0v6"/><circle cx="24" cy="30" r="2.5"/></svg></span><div class="vhead-h" style="justify-content:center"><h2>The cabinet is private</h2>' + listenBtn('sc:lock', 'private cabinet') + '</div><p class="lede">Quests, people, gatherings and commissions are kept behind your passphrase, the same one as The Curiosity Atlas.</p><form id="unlock" class="unlock"><label class="field"><span>Passphrase</span><input type="password" id="pass" autocomplete="current-password" required></label><p class="err" id="unlockerr" role="alert"></p><button class="btn primary" type="submit">Unlock</button></form></section>';
 }
 function render() {
   const app = $('#app'), tabs = $('#tabs');
