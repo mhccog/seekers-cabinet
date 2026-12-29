@@ -146,6 +146,7 @@ const Listen = (() => {
   }
   function textOf(el) {
     const c = el.cloneNode(true);
+    c.querySelectorAll('details').forEach(d => { d.open = true; });
     c.querySelectorAll('button,svg,.no-listen,[hidden],dialog,.sources,input,select').forEach(x => x.remove());
     return (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim();
   }
@@ -170,6 +171,158 @@ const Listen = (() => {
 })();
 const listenBtn = (key, title) => Listen.supported ? '<button type="button" class="listen" data-listen="' + esc(key) + '" data-ltitle="' + esc(title) + '" aria-label="Listen: ' + esc(title) + '" title="Listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>' : '';
 
+
+/* ===================== visuals (29 Dec 2026) =====================
+   Pictures and diagrams are derived from existing fields only; nothing new is stored.
+   Illustrated scenes are created for this cabinet. Real photographs are openly licensed and credited (see picture credits). */
+const vh = (name, alt, cls = '') => '<img class="vh ' + cls + '" src="img/' + name + '.webp" alt="' + esc(alt) + '" decoding="async">';
+const fold = (label, inner, open = false) => inner ? '<details class="fold"' + (open ? ' open' : '') + '><summary>' + label + '</summary>' + inner + '</details>' : '';
+const picture = (name, alt, caption = '', cls = '', tag = '') => '<figure class="pic ' + cls + '">' + vh(name, alt) + (tag ? '<span class="pic-tag">' + esc(tag) + '</span>' : '') + (caption ? '<figcaption>' + caption + '</figcaption>' : '') + '</figure>';
+
+/* what kind of quest: from the chosen playbook line, otherwise from words in the brief */
+const LINE_KIND = { 'rare-object-hunter': 'object', 'house-dresser': 'object', 'restorer-matchmaker': 'object', 'instrument-scout': 'object', 'manuscript-hunter': 'object', 'fair-circuit-scout': 'object', 'provenance-storyteller': 'object',
+  'keeper-of-makers': 'maker', 'luxury-scout': 'maker', 'patron-matchmaker': 'maker', 'unlikely-collaborations': 'maker', 'cultural-go-between': 'maker',
+  'hidden-places-guide': 'place', 'location-finder': 'place', 'garden-opener': 'place', 'after-hours-keeper': 'place', 'residency-host': 'place',
+  'immersion-arranger': 'experience', 'dinner-host': 'gathering' };
+const QKIND = {
+  object: ['quest-object', 'An object to find', 'Illustration: an open travelling writing box, a magnifying glass and a map'],
+  maker: ['quest-maker', 'A maker to meet', 'Illustration: a craft workshop bench with hand tools'],
+  place: ['quest-place', 'A place to get into', 'Illustration: a hidden door in an ivy-covered wall, slightly ajar'],
+  experience: ['quest-experience', 'An experience', 'Illustration: a bookbinder\'s bench laid out for a guest'],
+  gathering: ['gathering-table', 'A gathering', 'Illustration: a long candlelit dinner table in an old library'],
+};
+function questKind(q) {
+  if (q.line && LINE_KIND[q.line]) return LINE_KIND[q.line];
+  const t = [q.title, q.brief].join(' ').toLowerCase();
+  if (/dinner|salon|gathering|supper|guest/.test(t)) return 'gathering';
+  if (/experience|apprentic|lesson|workshop day|hands-on|masterclass|course/.test(t)) return 'experience';
+  if (/visit|private room|hidden|garden|glasshouse|library|house|castle|access|behind the scenes|location/.test(t)) return 'place';
+  if (/maker|craftsman|craftswoman|artisan|workshop|binder|potter|weaver|smith|restorer/.test(t)) return 'maker';
+  return 'object';
+}
+const questPic = q => QKIND[questKind(q)];
+
+function stageIndex(stages, id) { const i = stages.findIndex(s => s.id === (id || stages[0].id)); return i < 0 ? 0 : i; }
+function track(stages, id, big = false) {
+  const i = stageIndex(stages, id);
+  let h = '<span class="track' + (big ? ' big' : '') + '" aria-hidden="true">';
+  stages.forEach((s, n) => { if (n) h += '<b class="' + (n <= i ? 'on' : '') + '"></b>'; h += '<i class="' + (n < i ? 'past' : n === i ? 'now' : '') + '"></i>'; });
+  return h + '</span>';
+}
+const trackLabel = (stages, id) => '<span class="tracklab">Stage ' + (stageIndex(stages, id) + 1) + ' of ' + stages.length + ': <b>' + esc(stageName(stages, id)) + '</b></span>';
+
+function questCard(q, compact = false) {
+  const [img, kind, alt] = questPic(q), stages = qStages();
+  const due = duePill(q.followUp);
+  return '<button class="qcard' + (compact ? ' compact' : '') + '" data-act="quest" data-id="' + esc(q.id) + '" aria-label="' + esc(q.title + ', ' + stageName(stages, q.stage)) + '">' +
+    '<span class="qpic">' + vh(img, alt) + '<span class="qkind">' + kind + '</span>' + (due ? '<span class="qdue">' + due + '</span>' : '') + '</span>' +
+    '<span class="qbody"><span class="item-t">' + esc(q.title) + '</span>' +
+    '<span class="item-s">' + esc([seekerName(q) ? 'For ' + seekerName(q) : '', q.where].filter(Boolean).join(' · ') || lineName(q.line)) + '</span>' +
+    track(stages, q.stage) + trackLabel(stages, q.stage) + '</span></button>';
+}
+
+/* gathering table: one seat per guest, coloured by their world, filled once confirmed */
+const WORLD_COLOURS = ['#6b2a3a', '#1f4a42', '#a8823f', '#3b4a6b', '#7a4a2a', '#5a3a5e', '#4f5d3a', '#8e2f2a'];
+const worldColour = (w, ws) => { const i = ws.indexOf(w); return i < 0 ? '#9a8b72' : WORLD_COLOURS[i % WORLD_COLOURS.length]; };
+function tableView(g, compact = false) {
+  const guests = g.guests || [], ws = worlds(g);
+  const W = 320, H = 170, cx = 160, cy = 85;
+  let h = '<svg class="tableview" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(guestMix(g) + (guests.length ? ', ' + guests.filter(x => x.confirmed).length + ' confirmed' : '')) + '">';
+  h += '<rect x="62" y="58" width="196" height="54" rx="27" fill="#f6eedd" stroke="#a8823f" stroke-width="2"/>';
+  h += '<rect x="74" y="66" width="172" height="38" rx="19" fill="none" stroke="#e3d2a8" stroke-width="1.2"/>';
+  if (!guests.length) {
+    for (let k = 0; k < 8; k++) { const a = Math.PI * 2 * k / 8; const x = cx + Math.cos(a) * 128 * (Math.abs(Math.cos(a)) > .9 ? 1 : .96), y = cy + Math.sin(a) * 62; h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="10" fill="#fbf7ee" stroke="#c9b48a" stroke-width="1.5" stroke-dasharray="3 3"/>'; }
+    if (!compact) h += '<text x="160" y="90" text-anchor="middle" font-size="13" fill="#6b5f4d" font-family="Karla, sans-serif">No guests yet</text>';
+    return h + '</svg>';
+  }
+  const n = guests.length, top = Math.ceil(n / 2), bottom = n - top;
+  const r = n > 16 ? 8 : n > 10 ? 10 : 12;
+  const place = (arr, y, offset) => arr.map((x, i) => {
+    const span = 236, step = arr.length > 1 ? span / (arr.length - 1) : 0;
+    const sx = arr.length > 1 ? 42 + i * step : 160;
+    const w = (x.world || '').trim(), col = worldColour(w, ws);
+    const init = compact ? '' : esc((x.name || '?').trim().charAt(0).toUpperCase());
+    return '<circle cx="' + sx.toFixed(1) + '" cy="' + y + '" r="' + r + '" fill="' + (x.confirmed ? col : '#fbf7ee') + '" stroke="' + col + '" stroke-width="2"' + (x.confirmed ? '' : ' stroke-dasharray="3 2.5"') + '/>' +
+      (init ? '<text x="' + sx.toFixed(1) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="' + (r < 11 ? 9 : 11) + '" font-weight="700" fill="' + (x.confirmed ? '#fbf5e8' : col) + '" font-family="Karla, sans-serif">' + init + '</text>' : '');
+  }).join('');
+  h += place(guests.slice(0, top), 30);
+  h += place(guests.slice(top), 140);
+  return h + '</svg>';
+}
+function worldLegend(g) {
+  const guests = g.guests || [], ws = worlds(g);
+  if (!guests.length) return '';
+  const none = guests.filter(x => !(x.world || '').trim()).length;
+  return '<div class="legend">' + ws.map(w => '<span><i style="background:' + worldColour(w, ws) + '"></i>' + esc(w) + ' <b>' + guests.filter(y => (y.world || '').trim() === w).length + '</b></span>').join('') +
+    (none ? '<span><i style="background:#9a8b72"></i>World not noted <b>' + none + '</b></span>' : '') +
+    '<span><i class="hollow" style="border-color:#6b5f4d"></i>Not yet confirmed</span></div>';
+}
+function mixBar(g) {
+  const guests = g.guests || [], ws = worlds(g); if (!guests.length) return '';
+  const none = guests.filter(x => !(x.world || '').trim()).length;
+  return '<div class="mixbar" aria-hidden="true">' + ws.map(w => '<i style="flex:' + guests.filter(y => (y.world || '').trim() === w).length + ';background:' + worldColour(w, ws) + '"></i>').join('') + (none ? '<i style="flex:' + none + ';background:#cbbd9f"></i>' : '') + '</div>';
+}
+function gathCard(g) {
+  return '<button class="gcard" data-act="gathering" data-id="' + esc(g.id) + '"><span>' + tableView(g, true) + '</span><span class="gcard-main"><span class="item-t">' + esc(g.title) + '</span>' +
+    '<span class="item-s">' + esc([g.date ? fmtDay(g.date) : 'No date yet', g.place, guestMix(g)].filter(Boolean).join(' · ')) + '</span><span>' + pill(nameOf(GATH_STATUS, g.status || 'idea')) + '</span></span></button>';
+}
+function gathStatusTrack(g) {
+  const i = Math.max(0, GATH_STATUS.findIndex(s => s[0] === (g.status || 'idea')));
+  return '<div class="gstatus" aria-label="Status: ' + esc(nameOf(GATH_STATUS, g.status || 'idea')) + '">' + GATH_STATUS.map((s, n) => '<span class="' + (n < i ? 'past' : n === i ? 'now' : '') + '">' + s[1] + '</span>').join('') + '</div>';
+}
+
+/* people */
+const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?';
+const avatar = (s, big = false) => '<span class="avatar ' + (big ? 'big ' : '') + 'k-' + esc(s.kind || 'client') + '" aria-hidden="true">' + esc(initials(s.name)) + '</span>';
+function personCard(s) {
+  return '<button class="pcard" data-act="person" data-id="' + esc(s.id) + '">' + avatar(s) + '<span class="pn">' + esc(s.name) + '</span><span class="pk">' + esc([nameOf(SEEKER_KINDS, s.kind, ''), s.org].filter(Boolean).join(' · ')) + '</span>' + (duePill(s.followUp) || '') + '</button>';
+}
+
+/* pairings: two sides joined by a line, with the status marked along it */
+function pairView(p, compact = false) {
+  const idx = Math.max(0, PAIR_STATUS.findIndex(s => s[0] === (p.status || 'idea')));
+  const x0 = 92, x1 = 268, y = 62;
+  let h = '<svg class="pairview" viewBox="0 0 360 ' + (compact ? 124 : 132) + '" role="img" aria-label="' + esc((p.a || '') + ' and ' + (p.b || '') + ', ' + nameOf(PAIR_STATUS, p.status || 'idea')) + '">';
+  h += '<line x1="' + (x0 - 26) + '" y1="' + y + '" x2="' + (x1 + 26) + '" y2="' + y + '" stroke="#e0d3b8" stroke-width="3"/>';
+  h += '<line x1="' + (x0 - 26) + '" y1="' + y + '" x2="' + (x0 - 26 + (x1 - x0 + 52) * idx / (PAIR_STATUS.length - 1)).toFixed(1) + '" y2="' + y + '" stroke="#6b2a3a" stroke-width="3"/>';
+  PAIR_STATUS.forEach((s, n) => { const x = x0 + (x1 - x0) * n / (PAIR_STATUS.length - 1); h += '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + (n === idx ? 7 : 4.5) + '" fill="' + (n <= idx ? '#6b2a3a' : '#fbf7ee') + '" stroke="' + (n <= idx ? '#6b2a3a' : '#a8823f') + '" stroke-width="1.6"/>'; });
+  const node = (x, name, fill) => '<circle cx="' + x + '" cy="' + y + '" r="30" fill="' + fill + '" stroke="#c9a45c" stroke-width="2"/>' +
+    '<text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="19" fill="#fbf5e8" font-family="Fraunces, Georgia, serif">' + esc(initials(name)) + '</text>' +
+    '<text x="' + x + '" y="' + (y + 50) + '" text-anchor="middle" font-size="12.5" fill="#2b2419" font-family="Karla, sans-serif">' + esc(shortName(name)) + '</text>';
+  h += node(46, p.a, '#6b2a3a') + node(314, p.b, '#1f4a42');
+  return h + '</svg>';
+}
+const shortName = s => { s = String(s || '?'); return s.length > 18 ? s.slice(0, 17) + '…' : s; };
+
+/* rings for progress */
+function ring(done, total, label) {
+  const pct = total ? done / total : 0, R = 24, C = 2 * Math.PI * R;
+  return '<div class="ring"><svg viewBox="0 0 60 60" role="img" aria-label="' + esc(label) + '"><circle cx="30" cy="30" r="' + R + '" fill="none" stroke="#e6dcc6" stroke-width="7"/><circle cx="30" cy="30" r="' + R + '" fill="none" stroke="#6b2a3a" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="14" font-family="Fraunces, Georgia, serif" fill="#2b2419">' + Math.round(pct * 100) + '%</text></svg><span class="rl">' + label + '</span></div>';
+}
+
+/* commissioners: a picture for each group */
+const COMM_GROUP_PIC = { concierge: ['enquiry-letter', 'Illustration: letters tied with ribbon'], interiors: ['quest-object', 'Illustration: an antique travelling writing box'], locations: ['quest-place', 'Illustration: a hidden door in an ivy-covered wall'], patrons: ['quest-maker', 'Illustration: a craft workshop bench'], dealers: ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London'] };
+const groupPic = id => COMM_GROUP_PIC[id] || ['today-cabinet', 'Illustration: a collector\'s cabinet'];
+
+/* enquiries: a picture for each kind */
+const ENQ_PIC = { quest: 'quest-object', maker: 'quest-maker', host: 'quest-place', patron: 'commission', gathering: 'gathering-table', other: 'enquiry-letter' };
+
+/* playbook groups */
+const PB_GROUP_PIC = { 'Finding hidden things': ['real-portobello-cameras', 'Antique cameras on a stall at Portobello Road Market, London', 'Real photo'], 'Getting into closed rooms': ['quest-place', 'Illustration: a hidden door in an ivy-covered wall', 'Illustration'], 'Bringing interesting people together': ['real-coughton-dining', 'The dining room at Coughton Court, Warwickshire, laid for a meal', 'Real photo'] };
+const PB_REAL = { 'real-book-bindery': ['A book bindery at the National Archives of Norway in the 1970s', 'A book bindery, National Archives of Norway · real photo'], 'real-lanhydrock-table': ['A table laid for dinner at Lanhydrock, Cornwall', 'A table laid at Lanhydrock · real photo'] };
+const PB_LINE_PIC = { 'rare-object-hunter': 'quest-object', 'keeper-of-makers': 'real-book-bindery', 'house-dresser': 'quest-object', 'luxury-scout': 'quest-maker', 'hidden-places-guide': 'quest-place', 'immersion-arranger': 'quest-experience', 'location-finder': 'quest-place', 'restorer-matchmaker': 'commission', 'instrument-scout': 'quest-object', 'manuscript-hunter': 'finds', 'fair-circuit-scout': 'finds', 'garden-opener': 'quest-place', 'after-hours-keeper': 'quest-place', 'dinner-host': 'real-lanhydrock-table', 'cultural-go-between': 'pairing', 'patron-matchmaker': 'people-cards', 'unlikely-collaborations': 'pairing', 'residency-host': 'quest-place', 'provenance-storyteller': 'finds' };
+
+const CREDITS = [
+  ['Blick in die Kunst- und Naturalienkammer der Franckeschen Stiftungen', 'Thomas Meinicke', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Blick_in_die_Kunst-_und_Naturalienkammer_der_Franckeschen_Stiftungen.jpg'],
+  ['Bokbinderiet (the book bindery, 1970s)', 'Solly Sannerud, Riksarkivet (National Archives of Norway)', 'No known copyright restrictions', 'https://www.flickr.com/commons/usage/', 'https://commons.wikimedia.org/wiki/File:Bokbinderiet_(6260527012).jpg'],
+  ['Gareelmakerij Bachten de Kupe (collar maker\'s workshop)', 'Brigand1987', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Gareelmakerij_Bachten_de_Kupe.jpg'],
+  ['Coughton Court dining room', 'Tristan Surtel', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Coughton_Court_dining_room.jpg'],
+  ['Antique Cameras On Portobello Market', 'Frederic De Villamil', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:Antique_Cameras_On_Portobello_Market_(37685550).jpeg'],
+  ['Beautifully laid and decorated dining table at Lanhydrock', 'Derek Voller', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0', 'https://commons.wikimedia.org/wiki/File:Beautifully_laid_and_decorated_dining_table_at_Lanhydrock_-_geograph.org.uk_-_4967035.jpg'],
+];
+const creditsBlock = () => '<details class="credits"><summary>Picture credits</summary><p>The illustrated scenes were created for this cabinet. Real photographs, from Wikimedia Commons:</p><ul>' +
+  CREDITS.map(c => '<li><a href="' + c[4] + '" target="_blank" rel="noopener">' + esc(c[0]) + '</a>, ' + esc(c[1]) + ', <a href="' + c[3] + '" target="_blank" rel="noopener">' + esc(c[2]) + '</a>. Cropped and resized.</li>').join('') + '</ul></details>';
+
 /* ---------------- navigation ---------------- */
 const VIEWS = ['today', 'quests', 'gatherings', 'people', 'more', 'pairings', 'commissions', 'commissioners', 'enquiries', 'playbook', 'finds', 'quest', 'gathering', 'person', 'pairing', 'commission', 'commissioner', 'pb'];
 const PARENT = { quest: 'quests', gathering: 'gatherings', person: 'people', pairing: 'pairings', commission: 'commissions', commissioner: 'commissioners', pb: 'playbook', pairings: 'more', commissions: 'more', commissioners: 'more', enquiries: 'more', playbook: 'more', finds: 'more' };
@@ -180,8 +333,8 @@ function readHash() { const h = location.hash.slice(1); const [v, id] = h.split(
 const pill = (text, cls = '') => text ? '<span class="pill ' + cls + '">' + esc(text) + '</span>' : '';
 function duePill(d) { if (!d) return ''; const t = todayStr(); if (d < t) return pill('Overdue · ' + fmtDay(d), 'due'); if (d === t) return pill('Today', 'today'); return pill(fmtDay(d)); }
 const item = (act, id, title, sub, right = '') => '<button class="item" data-act="' + act + '" data-id="' + esc(id) + '"><span class="item-main"><span class="item-t">' + esc(title) + '</span>' + (sub ? '<span class="item-s">' + esc(sub) + '</span>' : '') + '</span>' + right + '<span class="chev" aria-hidden="true">›</span></button>';
-const head = (eyebrow, title, sub, key, actions = '') => '<div class="vhead" data-lkey="' + key + '"><div class="vhead-h"><div><span class="eyebrow">' + eyebrow + '</span><h2>' + title + '</h2></div>' + listenBtn(key, title) + '</div>' + (sub ? '<p class="lede">' + sub + '</p>' : '') + actions + '</div>';
-const emptyBox = (title, text, btn = '') => '<div class="empty"><span class="empty-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="26" rx="3"/><path d="M7 22h34M21 22v5h6v-5"/><path d="M16 12V9h16v3"/></svg></span><h3>' + title + '</h3><p>' + text + '</p>' + btn + '</div>';
+const head = (eyebrow, title, sub, key, actions = '') => '<div class="vhead" data-lkey="' + key + '"><div class="vhead-h"><div><span class="eyebrow">' + eyebrow + '</span><h2>' + title + '</h2></div>' + listenBtn(key, title) + '</div>' + (sub ? fold('About this section', '<p class="lede">' + sub + '</p>') : '') + actions + '</div>';
+const emptyBox = (title, text, btn = '', img = 'empty-drawer') => '<div class="empty">' + vh(img, '', 'epic') + '<h3>' + title + '</h3><p>' + text + '</p>' + btn + '</div>';
 const backBtn = (to, label) => '<button class="back" data-act="go" data-view="' + to + '">‹ ' + label + '</button>';
 const seekerName = q => { const s = q.seekerId && seekerBy(q.seekerId); return s ? s.name : (q.seeker || ''); };
 const lineName = id => { const l = PLAYBOOK.lines.find(x => x.id === id); return l ? l.name : ''; };
@@ -203,54 +356,89 @@ function nextAction() {
   if (g) return { title: 'Plan the guest mix for “' + g.title + '”', text: 'A good table mixes people from different worlds.', btn: 'Open the gathering', act: 'gathering', id: g.id };
   return { title: 'Pick a line of work to try this week', text: 'The playbook sets out what a day looks like and what to say.', btn: 'Open the playbook', act: 'go', view: 'playbook' };
 }
+function nextPicture(n) {
+  if (n.view === 'enquiries') return 'enquiry-letter';
+  if (n.act === 'quest') { const q = questBy(n.id); return q ? questPic(q)[0] : 'quest-object'; }
+  if (n.act === 'person') return 'people-cards';
+  if (n.act === 'gathering') return 'gathering-table';
+  if (n.view === 'playbook') return 'playbook';
+  return 'quest-object';
+}
 function viewToday() {
   const d = ST.data, n = nextAction(), t = todayStr();
   const settled = d.quests.filter(q => q.stage === lastStage(qStages())).length;
   const upcoming = d.gatherings.filter(g => g.status !== 'held' && (!g.date || g.date >= t)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
   const finds = d.discoveries.slice().sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '')).slice(0, 3);
-  let h = head('Today', 'What needs you now', 'One thing at a time. Quests, gatherings and the people behind them live here; places and finds live in the atlas.', 'sc:today');
-  h += '<section class="next"><span class="eyebrow">Next</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p><button class="btn primary" data-act="' + n.act + '"' + (n.view ? ' data-view="' + n.view + '"' : '') + (n.id ? ' data-id="' + esc(n.id) + '"' : '') + '>' + esc(n.btn) + '</button></section>';
-  h += '<div class="stats"><span><b>' + openQuests().length + '</b> open quests</span><span><b>' + settled + '</b> settled</span><span><b>' + d.gatherings.filter(g => g.status !== 'held').length + '</b> gatherings planned</span><span><b>' + d.discoveries.length + '</b> finds logged</span></div>';
-  if (d.quests.length) h += '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(settled / d.quests.length * 100) + '%"></i></div>';
+  const waiting = (ST.inbox || []).length;
+  const dateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  let h = '<figure class="hero" data-lkey="sc:today">' + vh('today-cabinet', 'Illustration: an open collector\'s cabinet with a magnifying glass, maps, a sealed letter and specimen jars') +
+    '<figcaption class="hero-cap"><span class="eyebrow">' + esc(dateLine) + '</span><h2>What needs you now</h2></figcaption></figure>';
+  h += '<div class="vhead-h today-listen" style="justify-content:flex-end;margin:-8px 0 6px">' + listenBtn('sc:today', 'Today') + '</div>';
+  h += '<section class="next visual">' + vh(nextPicture(n), '', 'nx-pic') + '<div><span class="eyebrow">Next</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p></div><button class="btn primary" data-act="' + n.act + '"' + (n.view ? ' data-view="' + n.view + '"' : '') + (n.id ? ' data-id="' + esc(n.id) + '"' : '') + '>' + esc(n.btn) + '</button></section>';
+  const tiles = [
+    ['quests', 'quest-object', 'Quests', openQuests().length, openQuests().length + ' open'],
+    ['gatherings', 'gathering-table', 'Gatherings', upcoming.length, upcoming.length + ' ahead'],
+    ['people', 'people-cards', 'People', d.seekers.length, d.seekers.length + ' known'],
+    ['pairings', 'pairing', 'Pairings', d.pairings.length, d.pairings.length + ' ideas'],
+    ['enquiries', 'enquiry-letter', 'Enquiries', waiting, waiting ? waiting + ' waiting' : 'none waiting'],
+    ['finds', 'finds', 'Finds', d.discoveries.length, d.discoveries.length + ' logged'],
+  ];
+  h += '<nav class="cabmap" aria-label="The cabinet at a glance">' + tiles.map(x => '<button class="cabtile" data-act="go" data-view="' + x[0] + '">' + vh(x[1], '') + '<span class="tn' + (x[0] === 'enquiries' && waiting ? ' alert' : '') + '">' + x[3] + '</span><span class="tl"><b>' + x[2] + '</b><small>' + esc(x[4]) + '</small></span></button>').join('') + '</nav>';
+  if (d.quests.length) h += ring(settled, d.quests.length, '<b>' + settled + '</b> of <b>' + d.quests.length + '</b> quests settled · ' + openQuests().length + ' still open');
+  const empty = !d.quests.length && !d.gatherings.length && !d.seekers.length && !d.discoveries.length;
+  if (empty) h += '<section class="block"><div class="block-h"><h3>Start your cabinet</h3></div><div class="cabmap">' +
+    [['addquest', '', 'quest-object', 'Add a quest', 'Something someone is hunting for'], ['addgath', '', 'gathering-table', 'Plan a gathering', 'A table of people who should meet'], ['go', 'playbook', 'playbook', 'Browse the playbook', 'Ways to make a living by connecting']].map(x => '<button class="cabtile" data-act="' + x[0] + '"' + (x[1] ? ' data-view="' + x[1] + '"' : '') + '>' + vh(x[2], '') + '<span class="tl"><b>' + x[3] + '</b><small>' + x[4] + '</small></span></button>').join('') + '</div></section>';
   const oq = openQuests().slice(0, 4);
-  if (oq.length) h += '<section class="block"><div class="block-h"><h3>Open quests</h3><button class="linkbtn" data-act="go" data-view="quests">See all</button></div><div class="list">' + oq.map(q => item('quest', q.id, q.title, [seekerName(q), q.next].filter(Boolean).join(' · '), duePill(q.followUp) || pill(stageName(qStages(), q.stage)))).join('') + '</div></section>';
-  if (upcoming.length) h += '<section class="block"><div class="block-h"><h3>Gatherings ahead</h3><button class="linkbtn" data-act="go" data-view="gatherings">See all</button></div><div class="list">' + upcoming.slice(0, 3).map(g => item('gathering', g.id, g.title, [g.date ? fmtDay(g.date) : 'No date yet', g.place, guestMix(g)].filter(Boolean).join(' · '))).join('') + '</div></section>';
-  if (finds.length) h += '<section class="block"><div class="block-h"><h3>Latest finds from the atlas</h3><button class="linkbtn" data-act="go" data-view="finds">See all</button></div><div class="list">' + finds.map(f => '<div class="item static"><span class="item-main"><span class="item-t">' + esc(f.title) + '</span><span class="item-s">' + esc([f.town, f.country].filter(Boolean).join(', ')) + '</span></span>' + pill(DISC_STATUS[f.status] || 'Noted') + '</div>').join('') + '</div></section>';
+  if (oq.length) h += '<section class="block"><div class="block-h"><h3>Open quests</h3><button class="linkbtn" data-act="go" data-view="quests">See all</button></div><div class="qgrid">' + oq.map(q => questCard(q, true)).join('') + '</div></section>';
+  if (upcoming.length) h += '<section class="block"><div class="block-h"><h3>Gatherings ahead</h3><button class="linkbtn" data-act="go" data-view="gatherings">See all</button></div><div class="list">' + upcoming.slice(0, 3).map(gathCard).join('') + '</div></section>';
+  if (finds.length) h += '<section class="block"><div class="block-h"><h3>Latest finds from the atlas</h3><button class="linkbtn" data-act="go" data-view="finds">See all</button></div><div class="findgrid">' + finds.map(findCard).join('') + '</div></section>';
   h += enquiryLinkCard();
   return h;
 }
-const enquiryLinkCard = () => '<section class="linkcard" data-lkey="sc:enqcard"><div class="block-h"><h3>Your enquiry page</h3>' + listenBtn('sc:enqcard', 'enquiry page') + '</div><p class="muted small">Send this link to someone who is hunting for something, wants an experience, makes things, or would like to join a gathering. Their note waits in Enquiries until you accept it.</p><div class="copylink"><code>' + esc(ENQUIRY_URL.replace(/^https?:\/\//, '')) + '</code><button class="btn small" data-act="copylink">Copy link</button></div></section>';
+const enquiryLinkCard = () => '<section class="linkcard visual" data-lkey="sc:enqcard">' + vh('enquiry-letter', 'Illustration: handwritten letters tied with burgundy ribbon') + '<div class="lc-main"><div class="block-h"><h3>Your enquiry page</h3>' + listenBtn('sc:enqcard', 'enquiry page') + '</div><p class="muted small">Send this link to someone who is hunting for something, wants an experience, makes things, or would like to join a gathering. Their note waits in Enquiries until you accept it.</p><div class="copylink"><code>' + esc(ENQUIRY_URL.replace(/^https?:\/\//, '')) + '</code><button class="btn small" data-act="copylink">Copy link</button></div></div></section>';
 
 /* ---------------- quests ---------------- */
 function viewQuests() {
-  const all = ST.data.quests, last = lastStage(qStages());
-  let list = all.filter(q => ST.filter === 'all' ? true : ST.filter === 'settled' ? q.stage === last : q.stage !== last);
+  const all = ST.data.quests, stages = qStages(), last = lastStage(stages);
+  let list = all.filter(q => ST.filter === 'all' ? true : ST.filter === 'settled' ? q.stage === last : ST.filter === 'open' ? q.stage !== last : (q.stage || stages[0].id) === ST.filter);
   if (ST.q) { const s = ST.q.toLowerCase(); list = list.filter(q => [q.title, q.brief, q.seeker, seekerName(q), q.where].join(' ').toLowerCase().includes(s)); }
   let h = head('Quests', 'What people are hunting for', 'Each quest is a brief: an object to find, a maker to meet, a place to get into, or an experience to arrange.', 'sc:quests', '<div class="row"><button class="btn primary" data-act="addquest">+ Add a quest</button></div>');
-  if (all.length) h += '<div class="toolbar"><input type="search" id="q" placeholder="Search quests…" value="' + esc(ST.q) + '" aria-label="Search quests"><div class="seg" role="group" aria-label="Show">' + [['open', 'Open'], ['settled', 'Settled'], ['all', 'All']].map(f => '<button class="segbtn" data-act="filter" data-f="' + f[0] + '" aria-pressed="' + (ST.filter === f[0]) + '">' + f[1] + '</button>').join('') + '</div></div>';
-  h += list.length ? '<div class="list">' + list.map(q => item('quest', q.id, q.title, [seekerName(q), lineName(q.line), q.where].filter(Boolean).join(' · '), duePill(q.followUp) || pill(stageName(qStages(), q.stage)))).join('') + '</div>'
-    : emptyBox(all.length ? 'Nothing here' : 'No quests yet', all.length ? 'Try another filter or search.' : 'Write down the first thing someone wants found, made or arranged.', all.length ? '' : '<button class="btn primary" data-act="addquest">+ Add a quest</button>');
+  if (all.length) {
+    const cnt = id => all.filter(q => (q.stage || stages[0].id) === id).length;
+    h += '<div class="strip" role="group" aria-label="Filter by stage"><button class="stbtn" data-act="filter" data-f="open" aria-pressed="' + (ST.filter === 'open') + '"><b>' + openQuests().length + '</b><span>Open</span><i></i></button>' +
+      stages.map((s, n) => '<button class="stbtn' + (cnt(s.id) ? '' : ' zero') + '" data-act="filter" data-f="' + esc(s.id) + '" aria-pressed="' + (ST.filter === s.id) + '"><b>' + cnt(s.id) + '</b><span>' + esc(s.name) + '</span><i class="' + (n <= stageIndex(stages, ST.filter) && stages.some(x => x.id === ST.filter) ? 'on' : '') + '"></i></button>').join('') +
+      '<button class="stbtn" data-act="filter" data-f="all" aria-pressed="' + (ST.filter === 'all') + '"><b>' + all.length + '</b><span>All</span><i></i></button></div>';
+    h += '<div class="toolbar"><input type="search" id="q" placeholder="Search quests…" value="' + esc(ST.q) + '" aria-label="Search quests"></div>';
+  }
+  h += list.length ? '<div class="qgrid">' + list.map(q => questCard(q)).join('') + '</div>'
+    : emptyBox(all.length ? 'Nothing here' : 'No quests yet', all.length ? 'Try another stage or search.' : 'Write down the first thing someone wants found, made or arranged.', all.length ? '' : '<button class="btn primary" data-act="addquest">+ Add a quest</button>', all.length ? 'empty-drawer' : 'quest-object');
   return h;
 }
 function viewQuest() {
   const q = questBy(ST.open); if (!q) return backBtn('quests', 'Quests') + emptyBox('Quest not found', 'It may have been removed.');
   const stages = qStages(), finds = ST.data.discoveries.filter(f => f.questId === q.id), comms = ST.data.commissions.filter(c => c.questId === q.id);
+  const [img, kind, alt] = questPic(q);
   let h = backBtn('quests', 'Quests');
+  h += picture(img, alt, 'Illustration · ' + kind, '', kind);
   h += '<article class="detail" data-lkey="quest:' + esc(q.id) + '"><div class="vhead-h"><div><span class="eyebrow">Quest</span><h2>' + esc(q.title) + '</h2></div>' + listenBtn('quest:' + q.id, q.title) + '</div>';
   h += '<p class="meta">' + [seekerName(q) ? 'For ' + esc(seekerName(q)) : '', esc(lineName(q.line)), q.where ? esc(q.where) : ''].filter(Boolean).join(' · ') + '</p>';
+  h += '<div class="trackwrap">' + track(stages, q.stage, true) + trackLabel(stages, q.stage) + '</div>';
   h += '<div class="stages" role="group" aria-label="Stage">' + stages.map(s => '<button class="stage" data-act="qstage" data-id="' + esc(q.id) + '" data-stage="' + esc(s.id) + '" aria-pressed="' + ((q.stage || stages[0].id) === s.id) + '">' + esc(s.name) + '</button>').join('') + '</div>';
   if (q.next) h += '<div class="next small-next"><span class="eyebrow">Next step</span><p>' + esc(q.next) + '</p>' + (q.followUp ? duePill(q.followUp) : '') + '</div>';
-  if (q.brief) h += '<h3>The brief</h3><p class="pre">' + esc(q.brief) + '</p>';
+  else h += '<div class="next small-next"><span class="eyebrow">Next step</span><p>Not written down yet.</p><button class="btn small" data-act="editquest" data-id="' + esc(q.id) + '">Write the next step</button></div>';
   const facts = [['Budget, in their words', q.budget], ['Needed by', fmtDay(q.by)], ['Fee noted', q.fee], ['Came from', q.source]].filter(x => x[1]);
-  if (facts.length) h += '<dl class="facts">' + facts.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>';
-  if (q.notes) h += '<h3>Notes</h3><p class="pre">' + esc(q.notes) + '</p>';
+  const detail = (q.brief ? '<h3>The brief</h3><p class="pre">' + esc(q.brief) + '</p>' : '') +
+    (facts.length ? '<dl class="facts">' + facts.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' : '') +
+    (q.notes ? '<h3>Notes</h3><p class="pre">' + esc(q.notes) + '</p>' : '');
+  h += fold('The brief, budget and notes', detail, false);
   h += '</article>';
   h += '<div class="row"><button class="btn" data-act="editquest" data-id="' + esc(q.id) + '">Edit quest</button><button class="btn" data-act="addcomm" data-quest="' + esc(q.id) + '">+ Commission</button></div>';
-  if (finds.length) h += '<section class="block"><h3>Finds for this quest</h3><div class="list">' + finds.map(f => '<div class="item static"><span class="item-main"><span class="item-t">' + esc(f.title) + '</span><span class="item-s">' + esc([f.town, f.note].filter(Boolean).join(' · ')) + '</span></span>' + pill(DISC_STATUS[f.status] || '') + '</div>').join('') + '</div></section>';
-  if (comms.length) h += '<section class="block"><h3>Commissions</h3><div class="list">' + comms.map(c => item('commission', c.id, c.title, [c.maker, c.fee].filter(Boolean).join(' · '), pill(stageName(cStages(), c.stage)))).join('') + '</div></section>';
-  if (q.log && q.log.length) h += '<section class="block"><h3>History</h3><ul class="log">' + q.log.slice().reverse().map(l => '<li><span>' + esc(String(l.at || '').slice(0, 10)) + '</span> ' + esc(l.text) + '</li>').join('') + '</ul></section>';
+  if (finds.length) h += '<section class="block"><h3>Finds for this quest</h3><div class="findgrid">' + finds.map(findCard).join('') + '</div></section>';
+  if (comms.length) h += '<section class="block"><h3>Commissions</h3><div class="list">' + comms.map(commCard).join('') + '</div></section>';
+  if (q.log && q.log.length) h += '<section class="block">' + fold('History (' + q.log.length + ')', '<ul class="log">' + q.log.slice().reverse().map(l => '<li><span>' + esc(String(l.at || '').slice(0, 10)) + '</span> ' + esc(l.text) + '</li>').join('') + '</ul>') + '</section>';
   return h;
 }
+
 function questForm(q) {
   const isNew = !q; q = q || { stage: qStages()[0].id };
   const people = [['', 'Nobody yet']].concat(ST.data.seekers.map(s => [s.id, s.name + (s.org ? ' · ' + s.org : '')]));
@@ -279,8 +467,9 @@ function guestMix(g) { const n = (g.guests || []).length; if (!n) return 'No gue
 function viewGatherings() {
   const list = ST.data.gatherings.slice().sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
   let h = head('Gatherings', 'Tables worth sitting at', 'Plan a dinner or salon, and check the mix: people from different worlds who would not otherwise meet.', 'sc:gath', '<div class="row"><button class="btn primary" data-act="addgath">+ Plan a gathering</button></div>');
-  h += list.length ? '<div class="list">' + list.map(g => item('gathering', g.id, g.title, [g.date ? fmtDay(g.date) : 'No date yet', g.place, guestMix(g)].filter(Boolean).join(' · '), pill(nameOf(GATH_STATUS, g.status || 'idea')))).join('') + '</div>'
-    : emptyBox('No gatherings yet', 'Start with an idea: a theme, a surprising room, and twelve people who should know each other.', '<button class="btn primary" data-act="addgath">+ Plan a gathering</button>');
+  h += picture('real-coughton-dining', 'The dining room at Coughton Court, Warwickshire, with a long table laid for a meal', 'The dining room at Coughton Court · real photo');
+  h += list.length ? '<div class="list">' + list.map(gathCard).join('') + '</div>'
+    : emptyBox('No gatherings yet', 'Start with an idea: a theme, a surprising room, and twelve people who should know each other.', '<button class="btn primary" data-act="addgath">+ Plan a gathering</button>', 'gathering-table');
   return h;
 }
 function viewGathering() {
@@ -289,18 +478,19 @@ function viewGathering() {
   let h = backBtn('gatherings', 'Gatherings');
   h += '<article class="detail" data-lkey="gath:' + esc(g.id) + '"><div class="vhead-h"><div><span class="eyebrow">Gathering · ' + esc(nameOf(GATH_STATUS, g.status || 'idea')) + '</span><h2>' + esc(g.title) + '</h2></div>' + listenBtn('gath:' + g.id, g.title) + '</div>';
   h += '<p class="meta">' + [g.date ? esc(fmtDay(g.date)) : 'No date yet', esc(g.place)].filter(Boolean).join(' · ') + '</p>';
-  if (g.theme) h += '<p class="pre">' + esc(g.theme) + '</p>';
+  h += gathStatusTrack(g);
+  h += '<div class="pairdetail">' + tableView(g) + '</div>' + mixBar(g) + worldLegend(g);
   h += '<div class="mix"><div><b>' + guests.length + '</b><span>' + (guests.length === 1 ? 'guest' : 'guests') + '</span></div><div><b>' + w.length + '</b><span>' + (w.length === 1 ? 'world' : 'worlds') + '</span></div><div><b>' + confirmed + '</b><span>confirmed</span></div></div>';
-  if (w.length) h += '<div class="chips">' + w.map(x => '<span class="chip static">' + esc(x) + ' <small>' + guests.filter(y => (y.world || '').trim() === x).length + '</small></span>').join('') + '</div>';
   if (guests.length && w.length < 3) h += '<p class="hint">The mix is narrow so far. A table comes alive when at least three different worlds are represented.</p>';
-  if (g.fee) h += '<p class="meta">Fee noted: ' + esc(g.fee) + '</p>';
-  if (g.notes) h += '<h3>Notes</h3><p class="pre">' + esc(g.notes) + '</p>';
+  const detail = (g.theme ? '<h3>Theme or idea</h3><p class="pre">' + esc(g.theme) + '</p>' : '') + (g.fee ? '<p class="meta">Fee noted: ' + esc(g.fee) + '</p>' : '') + (g.notes ? '<h3>Notes</h3><p class="pre">' + esc(g.notes) + '</p>' : '');
+  h += fold('Theme, fee and notes', detail);
   h += '</article>';
   h += '<section class="block"><div class="block-h"><h3>Guest list</h3><button class="btn small" data-act="addguest" data-id="' + esc(g.id) + '">+ Add a guest</button></div>';
-  h += guests.length ? '<ul class="guests">' + guests.map(x => '<li><label class="switchrow"><input type="checkbox" class="switch" data-guest-ok="' + esc(x.id) + '" data-id="' + esc(g.id) + '"' + (x.confirmed ? ' checked' : '') + ' aria-label="Confirmed"><span class="g-main"><b>' + esc(x.name) + '</b>' + (x.world ? '<small>' + esc(x.world) + '</small>' : '') + (x.note ? '<small class="muted">' + esc(x.note) + '</small>' : '') + '</span></label><button class="mini" data-act="editguest" data-id="' + esc(g.id) + '" data-guest="' + esc(x.id) + '">Edit</button></li>').join('') + '</ul>' : '<p class="muted small">No guests yet. Add people and note the world each comes from, such as bookbinding, architecture or wine.</p>';
+  h += guests.length ? '<ul class="guests">' + guests.map(x => '<li><label class="switchrow"><input type="checkbox" class="switch" data-guest-ok="' + esc(x.id) + '" data-id="' + esc(g.id) + '"' + (x.confirmed ? ' checked' : '') + ' aria-label="Confirmed"><span class="g-main"><b>' + esc(x.name) + '</b>' + (x.world ? '<small><i class="wdot" style="background:' + worldColour((x.world || '').trim(), w) + '"></i>' + esc(x.world) + '</small>' : '') + (x.note ? '<small class="muted">' + esc(x.note) + '</small>' : '') + '</span></label><button class="mini" data-act="editguest" data-id="' + esc(g.id) + '" data-guest="' + esc(x.id) + '">Edit</button></li>').join('') + '</ul>' : '<p class="muted small">No guests yet. Add people and note the world each comes from, such as bookbinding, architecture or wine.</p>';
   h += '</section><div class="row"><button class="btn" data-act="editgath" data-id="' + esc(g.id) + '">Edit gathering</button></div>';
   return h;
 }
+
 function gathForm(g) {
   const isNew = !g; g = g || { status: 'idea' };
   dialog('<h2>' + (isNew ? 'Plan a gathering' : 'Edit gathering') + '</h2>' + field('Name of the gathering', 'title', g.title, 'maxlength="200" required placeholder="e.g. Twelve strangers, one long table"') +
@@ -337,19 +527,23 @@ function viewPeople() {
   if (ST.q) { const s = ST.q.toLowerCase(); list = list.filter(x => [x.name, x.org, x.interests, x.notes].join(' ').toLowerCase().includes(s)); }
   let h = head('People', 'Seekers, patrons and hosts', 'The people who want something found, who fund or commission work, and who open their doors.', 'sc:people', '<div class="row"><button class="btn primary" data-act="addperson">+ Add a person</button></div>');
   if (ST.data.seekers.length) {
+    h += '<div class="kindtiles" role="group" aria-label="Filter by kind"><button class="ktile" data-act="kind" data-kind="" aria-pressed="' + (!ST.kind) + '"><span class="avatar" style="background:var(--deep)">∗</span>All <small>' + ST.data.seekers.length + '</small></button>' +
+      SEEKER_KINDS.filter(k => ST.data.seekers.some(s => s.kind === k[0])).map(k => '<button class="ktile" data-act="kind" data-kind="' + k[0] + '" aria-pressed="' + (ST.kind === k[0]) + '"><span class="avatar k-' + k[0] + '">' + esc(k[1].charAt(0)) + '</span>' + k[1] + ' <small>' + ST.data.seekers.filter(s => s.kind === k[0]).length + '</small></button>').join('') + '</div>';
     h += '<div class="toolbar"><input type="search" id="q" placeholder="Search people…" value="' + esc(ST.q) + '" aria-label="Search people"></div>';
-    h += '<div class="chips"><button class="chip" data-act="kind" data-kind="" aria-pressed="' + (!ST.kind) + '">All</button>' + SEEKER_KINDS.filter(k => ST.data.seekers.some(s => s.kind === k[0])).map(k => '<button class="chip" data-act="kind" data-kind="' + k[0] + '" aria-pressed="' + (ST.kind === k[0]) + '">' + k[1] + '</button>').join('') + '</div>';
   }
-  h += list.length ? '<div class="list">' + list.map(s => item('person', s.id, s.name, [nameOf(SEEKER_KINDS, s.kind, ''), s.org, s.interests].filter(Boolean).join(' · '), duePill(s.followUp))).join('') + '</div>'
-    : emptyBox(ST.data.seekers.length ? 'Nobody matches' : 'No people yet', ST.data.seekers.length ? 'Try another filter.' : 'Add the first client, patron, host or maker you meet.', ST.data.seekers.length ? '' : '<button class="btn primary" data-act="addperson">+ Add a person</button>');
+  h += list.length ? '<div class="pgrid">' + list.map(personCard).join('') + '</div>'
+    : emptyBox(ST.data.seekers.length ? 'Nobody matches' : 'No people yet', ST.data.seekers.length ? 'Try another filter.' : 'Add the first client, patron, host or maker you meet.', ST.data.seekers.length ? '' : '<button class="btn primary" data-act="addperson">+ Add a person</button>', 'people-cards');
   h += '<p class="muted small" style="margin-top:14px">Looking for organisations that commission this kind of work? See <button class="linkbtn" data-act="go" data-view="commissioners">Commissioners</button>.</p>';
   return h;
 }
+
 function viewPerson() {
   const s = seekerBy(ST.open); if (!s) return backBtn('people', 'People') + emptyBox('Not found', 'This person may have been removed.');
   const qs = ST.data.quests.filter(q => q.seekerId === s.id), cs = ST.data.commissions.filter(c => c.seekerId === s.id);
   let h = backBtn('people', 'People');
-  h += '<article class="detail" data-lkey="person:' + esc(s.id) + '"><div class="vhead-h"><div><span class="eyebrow">' + esc(nameOf(SEEKER_KINDS, s.kind, 'Person')) + '</span><h2>' + esc(s.name) + '</h2></div>' + listenBtn('person:' + s.id, s.name) + '</div>';
+  const gs = ST.data.gatherings.filter(g => (g.guests || []).some(x => x.seekerId === s.id));
+  h += '<article class="detail" data-lkey="person:' + esc(s.id) + '"><div class="phead">' + avatar(s, true) + '<div class="vhead-h" style="flex:1"><div><span class="eyebrow">' + esc(nameOf(SEEKER_KINDS, s.kind, 'Person')) + '</span><h2>' + esc(s.name) + '</h2></div>' + listenBtn('person:' + s.id, s.name) + '</div></div>';
+  if (qs.length || cs.length || gs.length) h += '<div class="links">' + (qs.length ? pill(qs.length + (qs.length === 1 ? ' quest' : ' quests')) : '') + (cs.length ? pill(cs.length + (cs.length === 1 ? ' commission' : ' commissions')) : '') + (gs.length ? pill(gs.length + (gs.length === 1 ? ' gathering' : ' gatherings')) : '') + '</div>';
   if (s.org) h += '<p class="meta">' + esc(s.org) + '</p>';
   if (s.interests) h += '<h3>Interests</h3><p class="pre">' + esc(s.interests) + '</p>';
   const c = [];
@@ -357,12 +551,14 @@ function viewPerson() {
   if (s.phone) c.push('<a href="tel:' + esc(s.phone.replace(/[^\d+]/g, '')) + '">' + esc(s.phone) + '</a>');
   if (s.website) c.push('<a href="' + esc(s.website) + '" target="_blank" rel="noopener">Website</a>');
   if (s.contact) c.push(esc(s.contact));
-  if (c.length) h += '<h3>Contact</h3><p>' + c.join(' · ') + '</p>';
+
   if (s.followUp) h += '<p>Follow up: ' + duePill(s.followUp) + (s.followNote ? ' ' + esc(s.followNote) : '') + '</p>';
-  if (s.notes) h += '<h3>Notes</h3><p class="pre">' + esc(s.notes) + '</p>';
+  const priv = (c.length ? '<h3>Contact</h3><p>' + c.join(' · ') + '</p>' : '') + (s.notes ? '<h3>Notes</h3><p class="pre">' + esc(s.notes) + '</p>' : '');
+  h += fold('Contact and notes', priv);
   h += '</article><div class="row"><button class="btn" data-act="editperson" data-id="' + esc(s.id) + '">Edit</button><button class="btn" data-act="addquest" data-seeker="' + esc(s.id) + '">+ Quest for them</button></div>';
-  if (qs.length) h += '<section class="block"><h3>Their quests</h3><div class="list">' + qs.map(q => item('quest', q.id, q.title, q.next, pill(stageName(qStages(), q.stage)))).join('') + '</div></section>';
-  if (cs.length) h += '<section class="block"><h3>Commissions</h3><div class="list">' + cs.map(x => item('commission', x.id, x.title, x.fee, pill(stageName(cStages(), x.stage)))).join('') + '</div></section>';
+  if (qs.length) h += '<section class="block"><h3>Their quests</h3><div class="qgrid">' + qs.map(q => questCard(q, true)).join('') + '</div></section>';
+  if (cs.length) h += '<section class="block"><h3>Commissions</h3><div class="list">' + cs.map(commCard).join('') + '</div></section>';
+  if (gs.length) h += '<section class="block"><h3>Gatherings they are invited to</h3><div class="list">' + gs.map(gathCard).join('') + '</div></section>';
   return h;
 }
 function personForm(s, preset) {
@@ -383,23 +579,30 @@ function personForm(s, preset) {
 }
 
 /* ---------------- pairings ---------------- */
+function pairCard(p) {
+  return '<button class="paircard" data-act="pairing" data-id="' + esc(p.id) + '">' + pairView(p, true) + '<span class="tracklab" style="text-align:center">' + esc(nameOf(PAIR_STATUS, p.status || 'idea')) + '</span>' + (p.idea ? '<span class="pairidea">' + esc(p.idea) + '</span>' : '') + '</button>';
+}
 function viewPairings() {
   const list = ST.data.pairings;
   let h = backBtn('more', 'More') + head('Pairings', 'Unlikely collaborations', 'Two makers, places or trades that would never normally meet, and the idea that could bring them together.', 'sc:pair', '<div class="row"><button class="btn primary" data-act="addpair">+ Add a pairing</button></div>');
-  h += list.length ? '<div class="list">' + list.map(p => item('pairing', p.id, (p.a || '?') + ' × ' + (p.b || '?'), p.idea, pill(nameOf(PAIR_STATUS, p.status || 'idea')))).join('') + '</div>'
-    : emptyBox('No pairings yet', 'Think of a saddler and a speaker maker, or a bookbinder and a perfumer. Write down what they might make together.', '<button class="btn primary" data-act="addpair">+ Add a pairing</button>');
+  h += picture('pairing', 'Illustration: a saddler\'s tools and a wooden speaker horn on one table, joined by a brass thread', 'Illustration · two crafts, one table');
+  h += list.length ? '<div class="pairgrid">' + list.map(pairCard).join('') + '</div>'
+    : emptyBox('No pairings yet', 'Think of a saddler and a speaker maker, or a bookbinder and a perfumer. Write down what they might make together.', '<button class="btn primary" data-act="addpair">+ Add a pairing</button>', 'pairing');
   return h;
 }
 function viewPairing() {
   const p = ST.data.pairings.find(x => x.id === ST.open); if (!p) return backBtn('pairings', 'Pairings') + emptyBox('Not found', 'This pairing may have been removed.');
   let h = backBtn('pairings', 'Pairings');
   h += '<article class="detail" data-lkey="pair:' + esc(p.id) + '"><div class="vhead-h"><div><span class="eyebrow">Pairing</span><h2>' + esc(p.a) + ' <span class="times">×</span> ' + esc(p.b) + '</h2></div>' + listenBtn('pair:' + p.id, p.a + ' and ' + p.b) + '</div>';
+  h += '<div class="pairdetail">' + pairView(p) + '<p class="tracklab" style="text-align:center;margin:0 0 6px">' + esc(nameOf(PAIR_STATUS, p.status || 'idea')) + '</p></div>';
   h += '<div class="stages" role="group" aria-label="Status">' + PAIR_STATUS.map(s => '<button class="stage" data-act="pstatus" data-id="' + esc(p.id) + '" data-stage="' + s[0] + '" aria-pressed="' + ((p.status || 'idea') === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
   if (p.idea) h += '<h3>The idea</h3><p class="pre">' + esc(p.idea) + '</p>';
-  if (p.notes) h += '<h3>Notes</h3><p class="pre">' + esc(p.notes) + '</p>';
+  h += fold('Notes', p.notes ? '<p class="pre">' + esc(p.notes) + '</p>' : '');
   h += '</article><div class="row"><button class="btn" data-act="editpair" data-id="' + esc(p.id) + '">Edit pairing</button></div>';
   return h;
 }
+
+
 function pairForm(p) {
   const isNew = !p; p = p || { status: 'idea' };
   dialog('<h2>' + (isNew ? 'Add a pairing' : 'Edit pairing') + '</h2><div class="fgrid">' + field('First maker or place', 'a', p.a, 'maxlength="160" required') + field('Second maker or place', 'b', p.b, 'maxlength="160" required') + '</div>' +
@@ -411,26 +614,40 @@ function pairForm(p) {
 }
 
 /* ---------------- commissions ---------------- */
+function commCard(c) {
+  const s = c.seekerId && seekerBy(c.seekerId), stages = cStages();
+  return '<button class="ccard" data-act="commission" data-id="' + esc(c.id) + '">' + vh('commission', 'Illustration: a commissioned box half finished on a maker\'s bench') +
+    '<span class="ccard-main"><span class="item-t">' + esc(c.title) + '</span><span class="item-s">' + esc([c.maker ? 'Made by ' + c.maker : '', s ? 'For ' + s.name : '', c.fee ? 'Fee: ' + c.fee : ''].filter(Boolean).join(' · ')) + '</span>' +
+    track(stages, c.stage) + '<span class="tracklab">' + esc(stageName(stages, c.stage)) + (c.due ? ' · due ' + esc(fmtDay(c.due)) : '') + '</span>' + (c.due && c.due <= todayStr() && c.stage !== lastStage(stages) ? duePill(c.due) : '') + '</span></button>';
+}
 function viewCommissions() {
   const list = ST.data.commissions;
   let h = backBtn('more', 'More') + head('Commissions', 'Work in hand', 'Pieces and experiences being made or arranged, with the fee noted as agreed.', 'sc:comm', '<div class="row"><button class="btn primary" data-act="addcomm">+ Add a commission</button></div>');
-  h += list.length ? '<div class="list">' + list.map(c => { const s = c.seekerId && seekerBy(c.seekerId); return item('commission', c.id, c.title, [c.maker ? 'Made by ' + c.maker : '', s ? 'For ' + s.name : '', c.fee ? 'Fee: ' + c.fee : ''].filter(Boolean).join(' · '), duePill(c.due) || pill(stageName(cStages(), c.stage))); }).join('') + '</div>'
-    : emptyBox('No commissions yet', 'When a quest turns into something being made or arranged, track it here.', '<button class="btn primary" data-act="addcomm">+ Add a commission</button>');
+  h += picture('real-collar-workshop', 'The collar maker\'s workshop at the open-air museum Bachten de Kupe, Alveringem, with sewing machines and harnesses', 'A collar maker\'s workshop, Bachten de Kupe · real photo');
+  h += list.length ? '<div class="list">' + list.map(commCard).join('') + '</div>'
+    : emptyBox('No commissions yet', 'When a quest turns into something being made or arranged, track it here.', '<button class="btn primary" data-act="addcomm">+ Add a commission</button>', 'commission');
   return h;
 }
 function viewCommission() {
   const c = ST.data.commissions.find(x => x.id === ST.open); if (!c) return backBtn('commissions', 'Commissions') + emptyBox('Not found', 'This commission may have been removed.');
-  const s = c.seekerId && seekerBy(c.seekerId), q = c.questId && questBy(c.questId);
+  const s = c.seekerId && seekerBy(c.seekerId), q = c.questId && questBy(c.questId), stages = cStages();
   let h = backBtn('commissions', 'Commissions');
+  h += picture('commission', 'Illustration: a commissioned box half finished on a maker\'s bench', 'Illustration');
   h += '<article class="detail" data-lkey="comm:' + esc(c.id) + '"><div class="vhead-h"><div><span class="eyebrow">Commission</span><h2>' + esc(c.title) + '</h2></div>' + listenBtn('comm:' + c.id, c.title) + '</div>';
-  h += '<div class="stages" role="group" aria-label="Stage">' + cStages().map(x => '<button class="stage" data-act="cstage" data-id="' + esc(c.id) + '" data-stage="' + esc(x.id) + '" aria-pressed="' + ((c.stage || cStages()[0].id) === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>';
-  const facts = [['Maker or host', c.maker], ['For', s ? s.name : ''], ['Fee noted', c.fee], ['Due', fmtDay(c.due)]].filter(x => x[1]);
+  h += '<div class="trackwrap">' + track(stages, c.stage, true) + trackLabel(stages, c.stage) + '</div>';
+  h += '<div class="stages" role="group" aria-label="Stage">' + stages.map(x => '<button class="stage" data-act="cstage" data-id="' + esc(c.id) + '" data-stage="' + esc(x.id) + '" aria-pressed="' + ((c.stage || stages[0].id) === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>';
+  h += '<div class="flow"><span class="fn"><small>Made by</small><b>' + esc(c.maker || 'Not noted') + '</b></span><span class="fa" aria-hidden="true">→</span>' +
+    (s ? '<button class="fn" data-act="person" data-id="' + esc(s.id) + '"><small>For</small><b>' + esc(s.name) + '</b></button>' : '<span class="fn"><small>For</small><b>Not noted</b></span>') + '</div>';
+  const facts = [['Fee noted', c.fee], ['Due', fmtDay(c.due)]].filter(x => x[1]);
   if (facts.length) h += '<dl class="facts">' + facts.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>';
+  if (c.due) h += '<p>' + duePill(c.due) + '</p>';
   if (q) h += '<p>From the quest <button class="linkbtn" data-act="quest" data-id="' + esc(q.id) + '">' + esc(q.title) + '</button></p>';
-  if (c.notes) h += '<h3>Notes</h3><p class="pre">' + esc(c.notes) + '</p>';
+  h += fold('Notes', c.notes ? '<p class="pre">' + esc(c.notes) + '</p>' : '');
   h += '</article><div class="row"><button class="btn" data-act="editcomm" data-id="' + esc(c.id) + '">Edit commission</button></div>';
   return h;
 }
+
+
 function commForm(c, questId) {
   const isNew = !c; c = c || { stage: cStages()[0].id, questId: questId || '' };
   if (isNew && questId) { const q = questBy(questId); if (q) c = { ...c, title: q.title, seekerId: q.seekerId, fee: q.fee }; }
@@ -456,20 +673,26 @@ function viewCommissioners() {
   let h = backBtn('more', 'More') + head('Commissioners', 'Who commissions this kind of work', 'Real organisations that arrange, fund or commission rare finds, craft, private places, locations and gatherings. Public contact routes only.', 'sc:commrs');
   if (!ST.comm) return h + '<p class="muted">Loading…</p>';
   let items = c.items; if (ST.kind) items = items.filter(x => x.group === ST.kind);
-  h += '<div class="chips"><button class="chip" data-act="kind" data-kind="" aria-pressed="' + (!ST.kind) + '">All <small>' + c.items.length + '</small></button>' + c.groups.map(g => '<button class="chip" data-act="kind" data-kind="' + g.id + '" aria-pressed="' + (ST.kind === g.id) + '">' + esc(g.name) + '</button>').join('') + '</div>';
+  h += '<div class="gtiles" role="group" aria-label="Filter by kind of organisation"><button class="gtile all" data-act="kind" data-kind="" aria-pressed="' + (!ST.kind) + '">All ' + c.items.length + '</button>' +
+    c.groups.map(g => { const [img, alt] = groupPic(g.id); return '<button class="gtile" data-act="kind" data-kind="' + g.id + '" aria-pressed="' + (ST.kind === g.id) + '">' + vh(img, alt) + '<span class="tn">' + c.items.filter(x => x.group === g.id).length + '</span><span class="tl">' + esc(g.name) + '</span></button>'; }).join('') + '</div>';
   for (const g of c.groups) {
     const gi = items.filter(x => x.group === g.id); if (!gi.length) continue;
-    h += '<section class="block"><h3 class="group-h">' + esc(g.name) + '</h3><p class="muted small">' + esc(g.note) + '</p><div class="list">' + gi.map(x => item('commissioner', x.id, x.name, x.kind, ST.data.seekers.some(s => s.prospectId === x.id) ? pill('In People', 'ok') : '')).join('') + '</div></section>';
+    const [img, alt] = groupPic(g.id);
+    h += '<section class="block"><h3 class="group-h">' + esc(g.name) + '</h3><p class="muted small">' + esc(g.note) + '</p><div class="list">' + gi.map(x => '<button class="cmr" data-act="commissioner" data-id="' + esc(x.id) + '">' + vh(img, '', 'gicon') + '<span class="item-main"><span class="item-t">' + esc(x.name) + '</span><span class="item-s">' + esc(x.kind) + '</span></span>' + (ST.data.seekers.some(s => s.prospectId === x.id) ? pill('In People', 'ok') : '') + '<span class="chev" aria-hidden="true">›</span></button>').join('') + '</div></section>';
   }
-  h += '<p class="fine">Checked against each organisation\'s own website, ' + esc(c.checked || '') + '.</p>';
+  h += '<p class="fine">Checked against each organisation\'s own website, ' + esc(c.checked || '') + '. Group pictures are illustrations, except the dealer group, which shows antique cameras at Portobello Road Market.</p>';
   return h;
 }
+
 function viewCommissioner() {
   loadComm();
   const x = ST.comm && ST.comm.items.find(i => i.id === ST.open); if (!x) return backBtn('commissioners', 'Commissioners') + '<p class="muted">Loading…</p>';
   const added = ST.data.seekers.find(s => s.prospectId === x.id);
+  const g = (ST.comm.groups.find(g => g.id === x.group) || {});
+  const [img, alt] = groupPic(x.group);
   let h = backBtn('commissioners', 'Commissioners');
-  h += '<article class="detail" data-lkey="commr:' + esc(x.id) + '"><div class="vhead-h"><div><span class="eyebrow">' + esc((ST.comm.groups.find(g => g.id === x.group) || {}).name || '') + '</span><h2>' + esc(x.name) + '</h2></div>' + listenBtn('commr:' + x.id, x.name) + '</div>';
+  h += picture(img, alt, (img.startsWith('real-') ? 'Real photo · ' : 'Illustration · ') + esc(g.name || ''));
+  h += '<article class="detail" data-lkey="commr:' + esc(x.id) + '"><div class="vhead-h"><div><span class="eyebrow">' + esc(g.name || '') + '</span><h2>' + esc(x.name) + '</h2></div>' + listenBtn('commr:' + x.id, x.name) + '</div>';
   h += '<p class="meta">' + esc(x.kind) + '</p><h3>What they do</h3><p>' + esc(x.does) + '</p><h3>Why they might matter to you</h3><p>' + esc(x.why) + '</p>';
   h += '<div class="row"><a class="btn" href="' + esc(x.website) + '" target="_blank" rel="noopener">Website</a>' + (x.contact && x.contact !== x.website ? '<a class="btn" href="' + esc(x.contact) + '" target="_blank" rel="noopener">' + esc(x.contactLabel || 'Contact') + '</a>' : '') + '</div>';
   h += '<p class="sources fine">Sources: ' + (x.sources || []).map(s => '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>').join(', ') + ' · checked ' + esc(ST.comm.checked) + '</p></article>';
@@ -477,22 +700,26 @@ function viewCommissioner() {
   return h;
 }
 
+
 /* ---------------- enquiries ---------------- */
 function viewEnquiries() {
   let h = backBtn('more', 'More') + head('Enquiries', 'Notes from your enquiry page', 'Nothing joins your quests until you accept it.', 'sc:enq');
   if (ST.inboxErr) h += '<p class="muted">' + esc(ST.inboxErr) + '</p>';
   const items = ST.inbox || [];
-  if (!items.length) h += emptyBox('No enquiries waiting', 'When someone fills in your enquiry page, their note appears here.');
+  if (!items.length) h += emptyBox('No enquiries waiting', 'When someone fills in your enquiry page, their note appears here.', '', 'enquiry-letter');
   for (const s of items) {
-    h += '<article class="enq"><div class="block-h"><h3>' + esc(s.name || 'Someone') + '</h3><span class="fine">' + esc(String(s.receivedAt || '').slice(0, 10)) + '</span></div>';
+    h += '<article class="enq">' + vh(ENQ_PIC[s.kind] || 'enquiry-letter', '') + '<div class="enq-main"><div class="block-h"><h3>' + esc(s.name || 'Someone') + '</h3><span class="fine">' + esc(String(s.receivedAt || '').slice(0, 10)) + '</span></div>';
     h += '<p class="meta">' + esc(s.kind ? (ENQUIRY_WORDS[s.kind] || s.kind) : 'Earlier sign-up (before the enquiry page)') + '</p>';
-    const rows = [['Looking for or offering', s.trades], ['About them', s.background], ['Where', s.locations], ['Budget', s.budget], ['More', s.plans], ['Email', s.email], ['Phone', s.phone]].filter(x => x[1]);
-    h += '<dl class="facts">' + rows.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>';
-    h += '<div class="row"><button class="btn primary" data-act="approve" data-id="' + esc(s.id) + '">' + (s.kind ? 'Accept as a quest' : 'Move to earlier list') + '</button><button class="btn" data-act="decline" data-id="' + esc(s.id) + '">Decline</button></div></article>';
+    if (s.trades) h += '<p class="pre">' + esc(s.trades) + '</p>';
+    const rows = [['About them', s.background], ['Where', s.locations], ['Budget', s.budget], ['More', s.plans], ['Email', s.email], ['Phone', s.phone]].filter(x => x[1]);
+    h += fold('Details and contact', rows.length ? '<dl class="facts">' + rows.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' : '');
+    h += '</div><div class="row"><button class="btn primary" data-act="approve" data-id="' + esc(s.id) + '">' + (s.kind ? 'Accept as a quest' : 'Move to earlier list') + '</button><button class="btn" data-act="decline" data-id="' + esc(s.id) + '">Decline</button></div></article>';
   }
   h += enquiryLinkCard();
   return h;
 }
+
+
 async function decideEnquiry(id, approve) {
   const s = (ST.inbox || []).find(x => x.id === id); if (!s) return;
   const ok = approve ? true : await askConfirm('Decline this enquiry?', 'It will be deleted from the enquiries inbox.', 'Decline');
@@ -510,14 +737,21 @@ async function decideEnquiry(id, approve) {
 }
 
 /* ---------------- finds (from the atlas field notes) ---------------- */
+function findCard(f) {
+  const q = f.questId && questBy(f.questId);
+  return '<div class="findcard"><span class="item-t">' + esc(f.title) + '</span><span class="item-s">' + esc([f.town, f.country].filter(Boolean).join(', ')) + '</span>' +
+    (q ? '<button class="linkbtn fq" data-act="quest" data-id="' + esc(q.id) + '">For: ' + esc(q.title) + '</button>' : '') + pill(DISC_STATUS[f.status] || 'Noted') + '</div>';
+}
 function viewFinds() {
   const list = ST.data.discoveries.slice().sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
   let h = backBtn('more', 'More') + head('Finds', 'What you have discovered', 'Field notes logged on The Curiosity Atlas appear here, so you can match them to quests.', 'sc:finds');
-  h += list.length ? '<div class="list">' + list.map(f => { const q = f.questId && questBy(f.questId); return '<div class="item static"><span class="item-main"><span class="item-t">' + esc(f.title) + '</span><span class="item-s">' + esc([f.town, f.country, q ? 'For: ' + q.title : ''].filter(Boolean).join(' · ')) + '</span></span>' + pill(DISC_STATUS[f.status] || 'Noted') + '</div>'; }).join('') + '</div>'
-    : emptyBox('No finds yet', 'Log finds in Field notes on the atlas, or tap “Log a find here” on a place.');
+  h += picture('real-francke-cabinet', 'The Cabinet of Artefacts and Natural Curiosities at the Francke Foundations, with a large armillary sphere and glass cabinets', 'The Francke Foundations\' cabinet of curiosities · real photo');
+  h += list.length ? '<div class="findgrid">' + list.map(findCard).join('') + '</div>'
+    : emptyBox('No finds yet', 'Log finds in Field notes on the atlas, or tap “Log a find here” on a place.', '', 'finds');
   h += '<p style="margin-top:14px"><a class="btn" href="' + ATLAS_URL + '">Open The Curiosity Atlas</a></p>';
   return h;
 }
+
 
 /* ---------------- playbook ---------------- */
 async function loadPlaybook() { try { PLAYBOOK = await (await fetch('playbook.json', { cache: 'no-cache' })).json(); } catch (e) { PLAYBOOK = { lines: [] }; } render(); }
@@ -526,38 +760,48 @@ function viewPlaybook() {
   if (ST.view === 'pb' && ST.open) return viewPbLine();
   const t = tried(), lines = PLAYBOOK.lines;
   let h = backBtn('more', 'More') + head('Playbook', 'Ways to make a living by connecting', lines.length + ' lines of work built on discovery. The ones about bringing people together live here; the atlas holds the ones about finding and visiting.', 'sc:pb');
-  h += '<div class="progress-line"><b>' + lines.filter(l => t[l.id]).length + '</b> of ' + lines.length + ' tried</div>';
+  h += picture('playbook', 'Illustration: an open notebook with a sketched map, a key, a door and a dinner table', 'Illustration');
+  const nt = lines.filter(l => t[l.id]).length;
+  h += '<div class="triedring">' + ring(nt, lines.length, '<b>' + nt + '</b> of ' + lines.length + ' tried').replace('class="ring"', 'class="ring" style="margin:0"') + '</div>';
   const order = lines.filter(l => l.site === 'seekers').concat(lines.filter(l => l.site !== 'seekers'));
   const groups = [...new Set(order.map(l => l.group))];
   for (const g of groups) {
     const gl = order.filter(l => l.group === g); if (!gl.length) continue;
-    h += '<section class="block"><h3 class="group-h">' + esc(g) + '</h3><div class="list">' + gl.map(l => '<button class="item" data-act="pb" data-id="' + esc(l.id) + '"><span class="item-main"><span class="item-t">' + esc(l.name) + '</span><span class="item-s">' + esc(l.short) + '</span></span>' + (t[l.id] ? pill('Tried', 'ok') : '') + (l.site !== 'seekers' ? '<span class="fine">Atlas</span>' : '') + '<span class="chev" aria-hidden="true">›</span></button>').join('') + '</div></section>';
+    const [img, alt, kind] = PB_GROUP_PIC[g] || ['playbook', 'Illustration: an open notebook', 'Illustration'];
+    h += '<section class="block"><div class="pbgroup">' + vh(img, alt) + '<div><h3 class="group-h" style="margin:0">' + esc(g) + '</h3><p class="fine">' + kind + ' · ' + gl.filter(l => t[l.id]).length + ' of ' + gl.length + ' tried</p></div></div><div class="list">' +
+      gl.map(l => '<button class="pbline" data-act="pb" data-id="' + esc(l.id) + '">' + vh(PB_LINE_PIC[l.id] || 'playbook', '', 'gicon') + '<span class="item-main"><span class="item-t">' + esc(l.name) + '</span><span class="item-s">' + esc(l.short) + '</span></span>' + (t[l.id] ? pill('Tried', 'ok') : '') + (l.site !== 'seekers' ? '<span class="fine">Atlas</span>' : '') + '<span class="chev" aria-hidden="true">›</span></button>').join('') + '</div></section>';
   }
   return h;
 }
 function viewPbLine() {
   const l = PLAYBOOK.lines.find(x => x.id === ST.open); if (!l) return backBtn('playbook', 'Playbook');
   const t = tried();
-  let h = backBtn('playbook', 'Playbook') + '<article class="detail pb"><span class="eyebrow">' + esc(l.group) + '</span><div class="vhead-h"><h2>' + esc(l.name) + '</h2>' + listenBtn('pb:' + l.id, l.name) + '</div><div data-lkey="pb:' + l.id + '"><p class="lede">' + esc(l.short) + '</p>';
-  for (const [k, label] of [['day', 'What a day looks like'], ['paid', 'How you get paid'], ['start', 'How to start this week'], ['say', 'What to say'], ['licence', 'Rules to check']]) if (l[k]) h += '<h3>' + label + '</h3><p' + (k === 'say' ? ' class="say"' : '') + '>' + esc(l[k]) + '</p>';
+  let h = backBtn('playbook', 'Playbook') + picture(PB_LINE_PIC[l.id] || 'playbook', PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][0] : 'Illustration for ' + l.name, PB_REAL[PB_LINE_PIC[l.id]] ? PB_REAL[PB_LINE_PIC[l.id]][1] : 'Illustration') +
+    '<article class="detail pb"><span class="eyebrow">' + esc(l.group) + '</span><div class="vhead-h"><h2>' + esc(l.name) + '</h2>' + listenBtn('pb:' + l.id, l.name) + '</div><div data-lkey="pb:' + l.id + '"><p class="lede">' + esc(l.short) + '</p>';
+  for (const [k, label] of [['say', 'What to say'], ['start', 'How to start this week'], ['day', 'What a day looks like'], ['paid', 'How you get paid'], ['licence', 'Rules to check']]) {
+    if (!l[k]) continue;
+    const body = '<p' + (k === 'say' ? ' class="say"' : '') + '>' + esc(l[k]) + '</p>';
+    h += (k === 'say' || k === 'start') ? '<h3>' + label + '</h3>' + body : fold(label, body);
+  }
   h += '</div><label class="switchrow"><input type="checkbox" class="switch" data-tried="' + esc(l.id) + '"' + (t[l.id] ? ' checked' : '') + '><span>I have tried this</span></label>';
   if (l.site !== 'seekers') h += '<p class="fine">This line lives mainly in <a href="' + ATLAS_URL + '">The Curiosity Atlas</a>, beside the places to visit.</p>';
   return h + '</article>';
 }
 
+
 /* ---------------- more ---------------- */
 function viewMore() {
   const d = ST.data, waiting = (ST.inbox || []).length;
   let h = head('More', 'The rest of the cabinet', 'Kept out of the way until you need it.', 'sc:more');
-  const rows = [
-    ['pairings', 'Pairings', 'Unlikely collaborations between two makers', d.pairings.length],
-    ['commissions', 'Commissions', 'Work in hand, with the fee noted', d.commissions.length],
-    ['commissioners', 'Commissioners', 'Organisations that commission this kind of work', ST.comm ? ST.comm.items.length : ''],
-    ['enquiries', 'Enquiries', 'Notes sent through your enquiry page', waiting || ''],
-    ['finds', 'Finds', 'Field notes logged on the atlas', d.discoveries.length],
-    ['playbook', 'Playbook', 'Lines of work, and how to start', PLAYBOOK.lines.length],
+  const tiles = [
+    ['pairings', 'pairing', 'Pairings', 'Unlikely collaborations', d.pairings.length],
+    ['commissions', 'commission', 'Commissions', 'Work in hand', d.commissions.length],
+    ['commissioners', 'real-portobello-cameras', 'Commissioners', 'Who commissions this work', ST.comm ? ST.comm.items.length : ''],
+    ['enquiries', 'enquiry-letter', 'Enquiries', 'From your enquiry page', waiting || ''],
+    ['finds', 'finds', 'Finds', 'Field notes from the atlas', d.discoveries.length],
+    ['playbook', 'playbook', 'Playbook', 'Lines of work', PLAYBOOK.lines.length],
   ];
-  h += '<div class="list">' + rows.map(r => item('go', '', r[1], r[2], r[3] !== '' ? pill(String(r[3])) : '').replace('data-id=""', 'data-view="' + r[0] + '"')).join('') + '</div>';
+  h += '<div class="moregrid">' + tiles.map(x => '<button class="moretile" data-act="go" data-view="' + x[0] + '">' + vh(x[1], '') + (x[4] !== '' ? '<span class="tn' + (x[0] === 'enquiries' && waiting ? ' alert' : '') + '">' + x[4] + '</span>' : '') + '<span class="tl"><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>').join('') + '</div>';
   h += '<section class="block"><div class="block-h"><h3>Stage names</h3></div><p class="muted small">Rename the stages quests and commissions move through.</p><div class="row"><button class="btn small" data-act="stages" data-which="quest">Quest stages</button><button class="btn small" data-act="stages" data-which="commission">Commission stages</button></div></section>';
   const old = ST.old;
   if (old && ((old.buyers || []).length || (old.deals || []).length)) {
@@ -566,6 +810,7 @@ function viewMore() {
   h += '<p class="fine">Shares its private cabinet with the field notes on <a href="' + ATLAS_URL + '">The Curiosity Atlas</a>. Same passphrase.</p>';
   return h;
 }
+
 function stagesForm(which) {
   const list = which === 'quest' ? qStages() : cStages();
   dialog('<h2>' + (which === 'quest' ? 'Quest stages' : 'Commission stages') + '</h2><p class="muted small">One name per line, in order.</p>' + area('Stages', 'names', list.map(s => s.name).join('\n'), 6) + formBtns(''), f => {
@@ -578,7 +823,7 @@ function stagesForm(which) {
 
 /* ---------------- render ---------------- */
 function lockScreen() {
-  return '<section class="lock" data-lkey="sc:lock"><span class="empty-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="19" rx="3"/><path d="M17 21v-6a7 7 0 0 1 14 0v6"/><circle cx="24" cy="30" r="2.5"/></svg></span><div class="vhead-h" style="justify-content:center"><h2>The cabinet is private</h2>' + listenBtn('sc:lock', 'private cabinet') + '</div><p class="lede">Quests, people, gatherings and commissions are kept behind your passphrase, the same one as The Curiosity Atlas.</p><form id="unlock" class="unlock"><label class="field"><span>Passphrase</span><input type="password" id="pass" autocomplete="current-password" required></label><p class="err" id="unlockerr" role="alert"></p><button class="btn primary" type="submit">Unlock</button></form></section>';
+  return '<section class="lock" data-lkey="sc:lock">' + picture('lock-cabinet', 'Illustration: a closed collector\'s cabinet with brass fittings and a small key', '', 'lockpic') + '<span class="empty-mark" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="19" rx="3"/><path d="M17 21v-6a7 7 0 0 1 14 0v6"/><circle cx="24" cy="30" r="2.5"/></svg></span><div class="vhead-h" style="justify-content:center"><h2>The cabinet is private</h2>' + listenBtn('sc:lock', 'private cabinet') + '</div><p class="lede">Quests, people, gatherings and commissions are kept behind your passphrase, the same one as The Curiosity Atlas.</p><form id="unlock" class="unlock"><label class="field"><span>Passphrase</span><input type="password" id="pass" autocomplete="current-password" required></label><p class="err" id="unlockerr" role="alert"></p><button class="btn primary" type="submit">Unlock</button></form></section>';
 }
 function render() {
   const app = $('#app'), tabs = $('#tabs');
@@ -591,7 +836,7 @@ function render() {
   if (ST.conflict) h += '<div class="conflict"><b>Changed on another device.</b> Choose which version to keep.<div class="row"><button class="btn small" data-act="useother">Use the other version</button><button class="btn small" data-act="keepmine">Keep this one</button></div></div>';
   const v = ST.view;
   h += v === 'today' ? viewToday() : v === 'quests' ? viewQuests() : v === 'quest' ? viewQuest() : v === 'gatherings' ? viewGatherings() : v === 'gathering' ? viewGathering() : v === 'people' ? viewPeople() : v === 'person' ? viewPerson() : v === 'pairings' ? viewPairings() : v === 'pairing' ? viewPairing() : v === 'commissions' ? viewCommissions() : v === 'commission' ? viewCommission() : v === 'commissioners' ? viewCommissioners() : v === 'commissioner' ? viewCommissioner() : v === 'enquiries' ? viewEnquiries() : (v === 'playbook' || v === 'pb') ? viewPlaybook() : v === 'finds' ? viewFinds() : viewMore();
-  h += '<footer class="foot"><span>The Seekers\' Cabinet</span><a href="' + ATLAS_URL + '">The Curiosity Atlas ›</a></footer>';
+  h += '<footer class="foot"><span>The Seekers\' Cabinet</span><a href="' + ATLAS_URL + '">The Curiosity Atlas ›</a></footer>' + creditsBlock();
   app.innerHTML = h;
   const top = PARENT[v] || v;
   tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.view === top ? 'page' : 'false'));
