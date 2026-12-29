@@ -175,7 +175,7 @@ const listenBtn = (key, title) => Listen.supported ? '<button type="button" clas
 /* ===================== visuals (29 Dec 2026) =====================
    Pictures and diagrams are derived from existing fields only; nothing new is stored.
    Illustrated scenes are created for this cabinet. Real photographs are openly licensed and credited (see picture credits). */
-const vh = (name, alt, cls = '') => '<img class="vh ' + cls + '" src="img/' + name + '.webp" alt="' + esc(alt) + '" decoding="async">';
+const vh = (name, alt, cls = '') => '<img class="vh ' + cls + '" src="img/' + name + '.webp?v=2" alt="' + esc(alt) + '" decoding="async">';
 const fold = (label, inner, open = false) => inner ? '<details class="fold"' + (open ? ' open' : '') + '><summary>' + label + '</summary>' + inner + '</details>' : '';
 const picture = (name, alt, caption = '', cls = '', tag = '') => '<figure class="pic ' + cls + '">' + vh(name, alt) + (tag ? '<span class="pic-tag">' + esc(tag) + '</span>' : '') + (caption ? '<figcaption>' + caption + '</figcaption>' : '') + '</figure>';
 
@@ -189,7 +189,7 @@ const QKIND = {
   maker: ['quest-maker', 'A maker to meet', 'Illustration: a craft workshop bench with hand tools'],
   place: ['quest-place', 'A place to get into', 'Illustration: a hidden door in an ivy-covered wall, slightly ajar'],
   experience: ['quest-experience', 'An experience', 'Illustration: a bookbinder\'s bench laid out for a guest'],
-  gathering: ['gathering-table', 'A gathering', 'Illustration: a long candlelit dinner table in an old library'],
+  gathering: ['gathering-table', 'A gathering', 'Illustration: a dining table laid with plates, glasses and candles, with chairs around it'],
 };
 function questKind(q) {
   if (q.line && LINE_KIND[q.line]) return LINE_KIND[q.line];
@@ -371,7 +371,7 @@ function viewToday() {
   const finds = d.discoveries.slice().sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '')).slice(0, 3);
   const waiting = (ST.inbox || []).length;
   const dateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  let h = '<figure class="hero" data-lkey="sc:today">' + vh('today-cabinet', 'Illustration: an open collector\'s cabinet with a magnifying glass, maps, a sealed letter and specimen jars') +
+  let h = '<figure class="hero" data-lkey="sc:today">' + vh('today-cabinet', 'Illustration: an open collector\'s cabinet with small drawers, a map, a magnifying glass and a key, with a leather satchel beside it') +
     '<figcaption class="hero-cap"><span class="eyebrow">' + esc(dateLine) + '</span><h2>What needs you now</h2></figcaption></figure>';
   h += '<div class="vhead-h today-listen" style="justify-content:flex-end;margin:-8px 0 6px">' + listenBtn('sc:today', 'Today') + '</div>';
   h += '<section class="next visual">' + vh(nextPicture(n), '', 'nx-pic') + '<div><span class="eyebrow">Next</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p></div><button class="btn primary" data-act="' + n.act + '"' + (n.view ? ' data-view="' + n.view + '"' : '') + (n.id ? ' data-id="' + esc(n.id) + '"' : '') + '>' + esc(n.btn) + '</button></section>';
@@ -585,7 +585,7 @@ function pairCard(p) {
 function viewPairings() {
   const list = ST.data.pairings;
   let h = backBtn('more', 'More') + head('Pairings', 'Unlikely collaborations', 'Two makers, places or trades that would never normally meet, and the idea that could bring them together.', 'sc:pair', '<div class="row"><button class="btn primary" data-act="addpair">+ Add a pairing</button></div>');
-  h += picture('pairing', 'Illustration: a saddler\'s tools and a wooden speaker horn on one table, joined by a brass thread', 'Illustration · two crafts, one table');
+  h += picture('pairing', 'Illustration: a leather saddle, a gramophone and a saddler\'s tools', 'Illustration · two crafts, one table');
   h += list.length ? '<div class="pairgrid">' + list.map(pairCard).join('') + '</div>'
     : emptyBox('No pairings yet', 'Think of a saddler and a speaker maker, or a bookbinder and a perfumer. Write down what they might make together.', '<button class="btn primary" data-act="addpair">+ Add a pairing</button>', 'pairing');
   return h;
