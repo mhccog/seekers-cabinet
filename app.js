@@ -8,6 +8,8 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SYNC_URL = LOCAL ? 'http://127.0.0.1:8797' : 'https://wealth-trade-map-sync.carplay.workers.dev';
 const PREVIEW = new URLSearchParams(location.search).has('preview') || /\.pages\.dev$/.test(location.hostname);
 const ATLAS_URL = 'https://mhccog.github.io/wealth-trade-map/';
+// Finds come from the atlas field notes, which are hidden on the atlas since 2 Jan 2027. Set to true to bring Finds back; stored data is untouched.
+const SHOW_FINDS = false;
 const ENQUIRY_URL = new URL('enquire/', location.href.split('#')[0].split('?')[0]).href;
 const LS = { key: 'wtm:key', cab: 'ca:cabinet', tried: 'sc:tried', old: 'lb:buyers' };
 const $ = s => document.querySelector(s);
@@ -484,7 +486,7 @@ function viewToday() {
     ['people', 'people-cards', 'People', d.seekers.length, d.seekers.length + ' known'],
     ['pairings', 'pairing', 'Pairings', d.pairings.length, d.pairings.length + ' ideas'],
     ['enquiries', 'enquiry-letter', 'Enquiries', waiting, waiting ? waiting + ' waiting' : 'none waiting'],
-    ['finds', 'finds', 'Finds', d.discoveries.length, d.discoveries.length + ' logged'],
+    SHOW_FINDS ? ['finds', 'finds', 'Finds', d.discoveries.length, d.discoveries.length + ' logged'] : ['commissions', 'commission', 'Commissions', d.commissions.length, d.commissions.length + ' in hand'],
   ];
   h += '<nav class="cabmap" aria-label="The cabinet at a glance">' + tiles.map(x => '<button class="cabtile" data-act="go" data-view="' + x[0] + '">' + vh(x[1], '') + '<span class="tn' + (x[0] === 'enquiries' && waiting ? ' alert' : '') + '">' + x[3] + '</span><span class="tl"><b>' + x[2] + '</b><small>' + esc(x[4]) + '</small></span></button>').join('') + '</nav>';
   if (d.quests.length) h += ring(settled, d.quests.length, '<b>' + settled + '</b> of <b>' + d.quests.length + '</b> quests settled · ' + openQuests().length + ' still open');
@@ -494,7 +496,7 @@ function viewToday() {
   const oq = openQuests().slice(0, 4);
   if (oq.length) h += '<section class="block"><div class="block-h"><h3>Open quests</h3><button class="linkbtn" data-act="go" data-view="quests">See all</button></div><div class="qgrid">' + oq.map(q => questCard(q, true)).join('') + '</div></section>';
   if (upcoming.length) h += '<section class="block"><div class="block-h"><h3>Gatherings ahead</h3><button class="linkbtn" data-act="go" data-view="gatherings">See all</button></div><div class="list">' + upcoming.slice(0, 3).map(gathCard).join('') + '</div></section>';
-  if (finds.length) h += '<section class="block"><div class="block-h"><h3>Latest finds from the atlas</h3><button class="linkbtn" data-act="go" data-view="finds">See all</button></div><div class="findgrid">' + finds.map(findCard).join('') + '</div></section>';
+  if (SHOW_FINDS && finds.length) h += '<section class="block"><div class="block-h"><h3>Latest finds from the atlas</h3><button class="linkbtn" data-act="go" data-view="finds">See all</button></div><div class="findgrid">' + finds.map(findCard).join('') + '</div></section>';
   h += enquiryLinkCard();
   return h;
 }
@@ -862,7 +864,7 @@ const tried = () => { try { return JSON.parse(localStorage.getItem(LS.tried) || 
 function viewPlaybook() {
   if (ST.view === 'pb' && ST.open) return viewPbLine();
   const t = tried(), lines = PLAYBOOK.lines;
-  let h = backBtn('more', 'More') + head('Playbook', 'Ways to make a living by connecting', lines.length + ' lines of work built on discovery. The ones about bringing people together live here; the atlas holds the ones about finding and visiting.', 'sc:pb');
+  let h = backBtn('more', 'More') + head('Playbook', 'Ways to make a living by connecting', lines.length + ' lines of work built on discovery, from hunting rare objects and opening hidden places to bringing people together.', 'sc:pb');
   h += picture('playbook', 'Painting: an astronomer reaching toward a celestial globe, with an open book and chart before him, by Johannes Vermeer', 'Painting');
   const nt = lines.filter(l => t[l.id]).length;
   h += '<div class="triedring">' + ring(nt, lines.length, '<b>' + nt + '</b> of ' + lines.length + ' tried').replace('class="ring"', 'class="ring" style="margin:0"') + '</div>';
@@ -887,7 +889,7 @@ function viewPbLine() {
     h += (k === 'say' || k === 'start') ? '<h3>' + label + '</h3>' + body : fold(label, body);
   }
   h += '</div><label class="switchrow"><input type="checkbox" class="switch" data-tried="' + esc(l.id) + '"' + (t[l.id] ? ' checked' : '') + '><span>I have tried this</span></label>';
-  if (l.site !== 'seekers') h += '<p class="fine">This line lives mainly in <a href="' + ATLAS_URL + '">The Curiosity Atlas</a>, beside the places to visit.</p>';
+  if (l.site !== 'seekers') h += '<p class="fine">The places to visit for this line are on <a href="' + ATLAS_URL + '">The Curiosity Atlas</a> map.</p>';
   return h + '</article>';
 }
 
@@ -903,14 +905,14 @@ function viewMore() {
     ['enquiries', 'enquiry-letter', 'Enquiries', 'From your enquiry page', waiting || ''],
     ['finds', 'finds', 'Finds', 'Field notes from the atlas', d.discoveries.length],
     ['playbook', 'playbook', 'Playbook', 'Lines of work', PLAYBOOK.lines.length],
-  ];
+  ].filter(x => SHOW_FINDS || x[0] !== 'finds');
   h += '<div class="moregrid">' + tiles.map(x => '<button class="moretile" data-act="go" data-view="' + x[0] + '">' + vh(x[1], '') + (x[4] !== '' ? '<span class="tn' + (x[0] === 'enquiries' && waiting ? ' alert' : '') + '">' + x[4] + '</span>' : '') + '<span class="tl"><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>').join('') + '</div>';
   h += '<section class="block"><div class="block-h"><h3>Stage names</h3></div><p class="muted small">Rename the stages quests and commissions move through.</p><div class="row"><button class="btn small" data-act="stages" data-which="quest">Quest stages</button><button class="btn small" data-act="stages" data-which="commission">Commission stages</button></div></section>';
   const old = ST.old;
   if (old && ((old.buyers || []).length || (old.deals || []).length)) {
     h += '<details class="block archive"><summary>Earlier buyer list (' + (old.buyers || []).length + ')</summary><p class="muted small">Kept from before the makeover, read only. Nothing here has been deleted.</p><ul class="log">' + (old.buyers || []).map(b => '<li>' + esc(b.name || 'Unnamed') + '</li>').join('') + '</ul></details>';
   }
-  h += '<p class="fine">Shares its private cabinet with the field notes on <a href="' + ATLAS_URL + '">The Curiosity Atlas</a>. Same passphrase.</p>';
+  h += '<p class="fine">Shares private storage and the passphrase with <a href="' + ATLAS_URL + '">The Curiosity Atlas</a>.</p>';
   return h;
 }
 
@@ -937,6 +939,7 @@ function render() {
   tabs.hidden = false;
   let h = '';
   if (ST.conflict) h += '<div class="conflict"><b>Changed on another device.</b> Choose which version to keep.<div class="row"><button class="btn small" data-act="useother">Use the other version</button><button class="btn small" data-act="keepmine">Keep this one</button></div></div>';
+  if (!SHOW_FINDS && ST.view === 'finds') ST.view = 'more';
   const v = ST.view;
   h += v === 'today' ? viewToday() : v === 'quests' ? viewQuests() : v === 'quest' ? viewQuest() : v === 'gatherings' ? viewGatherings() : v === 'gathering' ? viewGathering() : v === 'people' ? viewPeople() : v === 'person' ? viewPerson() : v === 'pairings' ? viewPairings() : v === 'pairing' ? viewPairing() : v === 'commissions' ? viewCommissions() : v === 'commission' ? viewCommission() : v === 'commissioners' ? viewCommissioners() : v === 'commissioner' ? viewCommissioner() : v === 'enquiries' ? viewEnquiries() : (v === 'playbook' || v === 'pb') ? viewPlaybook() : v === 'finds' ? viewFinds() : viewMore();
   h += '<footer class="foot"><span>The Seekers\' Cabinet</span><a href="' + ATLAS_URL + '">The Curiosity Atlas ›</a></footer>' + creditsBlock();
